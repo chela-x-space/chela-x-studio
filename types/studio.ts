@@ -3,7 +3,7 @@ export type DeskStatus = "active" | "review" | "sync" | "watch";
 export type DigitalEmployeeState =
   | "running"
   | "idle"
-  | "waiting"
+  | "thinking"
   | "warning"
   | "error"
   | "offline";

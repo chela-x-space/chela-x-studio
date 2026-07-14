@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { memo, useId } from "react";
 import { motion } from "framer-motion";
 import type { DepartmentVariant, DigitalEmployeeState } from "@/types/studio";
 
@@ -20,7 +20,7 @@ const accentMap: Record<DepartmentVariant, string> = {
 const lightMap: Record<DigitalEmployeeState, string> = {
   running: "#4ade80",
   idle: "#7dd3fc",
-  waiting: "#fbbf24",
+  thinking: "#c084fc",
   warning: "#f59e0b",
   error: "#fb7185",
   offline: "#475569",
@@ -73,7 +73,7 @@ function Accessory({
   }
 }
 
-export function DigitalEmployee({
+export const DigitalEmployee = memo(function DigitalEmployee({
   variant,
   state,
   selected,
@@ -95,8 +95,8 @@ export function DigitalEmployee({
     <motion.svg
       viewBox="0 0 48 48"
       className={className}
-      animate={selected ? { y: [-0.5, -1.5, -0.5] } : { y: 0 }}
-      transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+      animate={selected ? { y: [-0.4, -1.7, -0.4], scale: [1, 1.012, 1] } : { y: [0, -0.8, 0], scale: [1, 1.008, 1] }}
+      transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
       aria-hidden="true"
     >
       <defs>
@@ -108,14 +108,23 @@ export function DigitalEmployee({
           </feMerge>
         </filter>
       </defs>
+      {selected ? (
+        <circle cx="24" cy="22" r="18" fill={accent} opacity="0.13" filter={`url(#${glowId})`} />
+      ) : null}
       <motion.circle
         cx="40"
         cy="9"
         r="3.2"
         fill={light}
         filter={`url(#${glowId})`}
-        animate={state === "running" ? { opacity: [0.45, 1, 0.45] } : { opacity: dimmed ? 0.35 : 0.88 }}
-        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        animate={
+          state === "running"
+            ? { opacity: [0.45, 1, 0.45] }
+            : state === "thinking"
+              ? { opacity: [0.28, 0.9, 0.28] }
+              : { opacity: dimmed ? 0.35 : 0.88 }
+        }
+        transition={{ duration: state === "thinking" ? 1.1 : 1.8, repeat: Infinity, ease: "easeInOut" }}
       />
 
       <rect x="10" y="10" width="28" height="24" rx="10" fill="#102133" stroke={selected ? accent : "#38526f"} strokeWidth="1.6" />
@@ -125,34 +134,49 @@ export function DigitalEmployee({
       <path d="M15 38.5 12.5 42" stroke="#334155" strokeWidth="2.1" strokeLinecap="round" />
       <path d="M33 38.5 35.5 42" stroke="#334155" strokeWidth="2.1" strokeLinecap="round" />
 
-      <motion.circle
-        cx="20"
-        cy="20"
-        r={state === "running" ? 2.2 : 2}
-        fill="#e0f2fe"
-        fillOpacity={eyeOpacity}
-        animate={state === "running" ? { scale: [1, 1.12, 1] } : { scale: 1 }}
-        transition={{ duration: 1.6, repeat: Infinity }}
-      />
-      <motion.circle
-        cx="28"
-        cy="20"
-        r={state === "running" ? 2.2 : 2}
-        fill="#e0f2fe"
-        fillOpacity={eyeOpacity}
-        animate={state === "running" ? { scale: [1, 1.12, 1] } : { scale: 1 }}
-        transition={{ duration: 1.6, repeat: Infinity, delay: 0.08 }}
-      />
+      <motion.g
+        animate={{ scaleY: [1, 1, 1, 0.16, 1, 1, 1, 1, 0.24, 1] }}
+        transition={{ duration: 6.4, repeat: Infinity, ease: "easeInOut", times: [0, 0.16, 0.32, 0.35, 0.39, 0.7, 0.82, 0.9, 0.93, 1] }}
+        style={{ originX: "50%", originY: "42%" }}
+      >
+        <motion.circle
+          cx="20"
+          cy="20"
+          r={state === "running" ? 2.2 : 2}
+          fill="#e0f2fe"
+          fillOpacity={eyeOpacity}
+          animate={state === "running" ? { scale: [1, 1.12, 1] } : state === "thinking" ? { x: [0, -0.4, 0.4, 0] } : { scale: 1 }}
+          transition={{ duration: 1.6, repeat: Infinity }}
+        />
+        <motion.circle
+          cx="28"
+          cy="20"
+          r={state === "running" ? 2.2 : 2}
+          fill="#e0f2fe"
+          fillOpacity={eyeOpacity}
+          animate={state === "running" ? { scale: [1, 1.12, 1] } : state === "thinking" ? { x: [0, 0.4, -0.4, 0] } : { scale: 1 }}
+          transition={{ duration: 1.6, repeat: Infinity, delay: 0.08 }}
+        />
+      </motion.g>
 
       {state === "warning" ? (
         <path d="M19 24c1.5-1 3-1.5 5-1.5s3.5.5 5 1.5" stroke={mouthColor} strokeWidth="1.8" strokeLinecap="round" />
       ) : state === "error" ? (
         <path d="M19 25.2c1.5-1 3-1.4 5-1.4s3.5.4 5 1.4" stroke={mouthColor} strokeWidth="1.8" strokeLinecap="round" />
-      ) : state === "waiting" ? (
+      ) : state === "thinking" ? (
         <>
           <path d="M18.5 24.5h7" stroke={mouthColor} strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="31" cy="24" r="2.7" fill="none" stroke="#fbbf24" strokeWidth="1.4" />
-          <path d="M31 22.7v1.8l1.2.8" stroke="#fbbf24" strokeWidth="1.4" strokeLinecap="round" />
+          <motion.circle
+            cx="31"
+            cy="24"
+            r="2.7"
+            fill="none"
+            stroke="#c084fc"
+            strokeWidth="1.4"
+            animate={{ opacity: [0.45, 1, 0.45] }}
+            transition={{ duration: 1.2, repeat: Infinity }}
+          />
+          <path d="M31 22.7v1.8l1.2.8" stroke="#c084fc" strokeWidth="1.4" strokeLinecap="round" />
         </>
       ) : state === "offline" ? (
         <path d="M18.5 24.5h11" stroke={mouthColor} strokeWidth="1.8" strokeLinecap="round" />
@@ -163,4 +187,4 @@ export function DigitalEmployee({
       <Accessory variant={variant} accent={accent} />
     </motion.svg>
   );
-}
+});
