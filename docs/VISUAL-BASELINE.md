@@ -23,13 +23,42 @@
 
 ## Office Room Grid
 
-- Office floor uses a fixed 5-column by 5-row grid with explicit corridor lanes and a central AI Core.
+- Office floor uses explicit row sizing rather than unconstrained equal-height tracks.
 - Top band: `CEO Office | Strategy Room | News Room`
-- Central vertical stack: `CEO Office`, `Image Studio`, `Content Studio` on the left; `AI Lab`, `Video Studio`, `Data Center` on the right.
-- Bottom band: `Audit & Compliance | Revenue Center`
+- Central stack: `Image Studio | CHELA-X Core | Video Studio`
+- Lower stack: `Content Studio | CHELA-X Core | Data Center`
+- Bottom band: `Audit & Compliance | Revenue Center | Data Center`
 - Shared room gap token: `--room-gap`
 - Shared room padding token: `--room-pad`
 - Shared room radius token: `--room-radius`
+
+## Room Size Categories
+
+- `compact`: reserved for small utility footprints when introduced later
+- `standard`: Strategy, News, AI Lab, Image Studio, Video Studio, Content Studio
+- `wide`: CEO Office, Audit & Compliance, Revenue Center
+- `large`: CHELA-X Core
+- `utility`: Data Center
+
+## Aspect Ratio Rules
+
+- Standard rooms target `1.45 / 1` to `1.8 / 1`
+- Wide rooms target `2.0 / 1` to `2.4 / 1`
+- Utility rooms target `1.2 / 1` to `1.4 / 1`
+- Core targets `1 / 1` to `1.15 / 1`
+- Standard rooms should not become taller than they are wide
+- Wide rooms must grow horizontally, not vertically
+
+## Grid Row Sizing Rules
+
+- The office map does not rely on unconstrained `1fr` rows for department rooms.
+- Floor rows use explicit responsive sizing tokens:
+  - `--floor-row-top`
+  - `--floor-row-mid`
+  - `--floor-row-low`
+  - `--floor-row-bottom`
+- Row-spanning rooms are controlled by those tokens plus explicit room aspect-ratio limits.
+- Grid items align to the start or center of their track instead of stretching to fill all unused height.
 
 ## Spacing Tokens
 
@@ -53,10 +82,12 @@
 
 - Standard rooms show a maximum of two visible desks.
 - Bottom span rooms may show up to four desks in a 2x2 grid.
+- Workstation surfaces use fixed local heights so desk content cannot stretch the outer room.
 - Overflow agents are represented as `+N agents`.
 - Each workstation contains desk surface, monitor, chair marker, Digital Employee character, and status light.
 - Persistent map view shows only the employee name and status.
 - Agent role, model, queue, and task detail are Inspector-only information.
+- Internal gaps should be reduced before any room height is increased.
 
 ## Digital Employee Rules
 
