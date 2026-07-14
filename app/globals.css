@@ -46,11 +46,13 @@ body {
   color: var(--studio-text);
   font-family: "IBM Plex Sans", "Trebuchet MS", "Segoe UI", sans-serif;
   background:
+    radial-gradient(circle at 50% 18%, rgba(255, 213, 128, 0.08), transparent 14%),
+    radial-gradient(circle at 50% 58%, rgba(22, 163, 74, 0.05), transparent 18%),
     linear-gradient(var(--studio-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--studio-grid) 1px, transparent 1px),
     radial-gradient(circle at 50% 0%, rgba(86, 224, 255, 0.14), transparent 36%),
     linear-gradient(180deg, #07111f 0%, #040914 100%);
-  background-size: 96px 96px, 96px 96px, auto, auto;
+  background-size: auto, auto, 96px 96px, 96px 96px, auto, auto;
 }
 
 a {
@@ -143,6 +145,7 @@ textarea {
 
 .office-shell {
   background:
+    radial-gradient(circle at 50% 18%, rgba(250, 204, 21, 0.07), transparent 18%),
     radial-gradient(circle at top, rgba(86, 224, 255, 0.09), transparent 26%),
     linear-gradient(180deg, #08111c 0%, #050b14 100%);
 }
@@ -153,22 +156,40 @@ textarea {
   inset: var(--room-gap);
   border-radius: calc(var(--panel-radius) - 0.45rem);
   background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04), transparent 34%),
     linear-gradient(rgba(109, 151, 191, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(109, 151, 191, 0.06) 1px, transparent 1px);
-  background-size: 34px 34px;
-  opacity: 0.65;
+  background-size: auto, 34px 34px, 34px 34px;
+  opacity: 0.72;
   pointer-events: none;
 }
 
 .office-corridor {
   background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05), transparent 42%),
     linear-gradient(180deg, rgba(11, 19, 31, 0.74), rgba(7, 13, 22, 0.9)),
     linear-gradient(rgba(74, 108, 141, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(74, 108, 141, 0.04) 1px, transparent 1px);
-  background-size: auto, 44px 44px, 44px 44px;
+  background-size: auto, auto, 44px 44px, 44px 44px;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    inset 0 0 64px rgba(86, 224, 255, 0.04);
+    inset 0 0 64px rgba(86, 224, 255, 0.04),
+    inset 0 -24px 40px rgba(0, 0, 0, 0.22);
+}
+
+.office-corridor-vertical,
+.office-corridor-horizontal {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  background:
+    linear-gradient(180deg, rgba(12, 20, 33, 0.84), rgba(7, 12, 21, 0.98)),
+    linear-gradient(rgba(74, 108, 141, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74, 108, 141, 0.04) 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 20px 40px rgba(1, 8, 16, 0.18);
 }
 
 .office-building {
@@ -200,7 +221,19 @@ textarea {
   position: absolute;
   inset: calc(var(--room-inner-pad) + 0.32rem);
   border-radius: calc(var(--room-radius) - 0.45rem);
-  border: 1px dashed rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.035);
+  pointer-events: none;
+}
+
+.ai-core-room::before {
+  content: "";
+  position: absolute;
+  inset: 0.7rem;
+  border-radius: calc(var(--room-radius) - 0.05rem);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(103, 232, 249, 0.06),
+    inset 0 0 70px rgba(34, 211, 238, 0.08);
   pointer-events: none;
 }
 
@@ -241,7 +274,7 @@ textarea {
 
 @media (max-width: 1023px) {
   .office-shell {
-    min-height: 760px;
+    min-height: 860px;
   }
 }
 
@@ -251,6 +284,6 @@ textarea {
   }
 
   .office-shell {
-    min-height: 900px;
+    min-height: 1080px;
   }
 }
