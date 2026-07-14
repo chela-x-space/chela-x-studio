@@ -1,5 +1,11 @@
 # CHELA-X Enterprise Studio Visual Baseline
 
+## Office Philosophy
+
+- The office map should feel like a headquarters floor, not a dashboard of cards.
+- Rooms are treated as architectural spaces with walls, doors, floor texture, localized lighting, and shadows.
+- The visible layer answers only `who`, `where`, and `status`; all operational detail belongs in the Inspector and lower panels.
+
 ## Desktop Shell Grid
 
 - Application shell uses three desktop columns: fixed sidebar, flexible main surface, fixed or clamped right rail.
@@ -7,12 +13,18 @@
 - Main content uses `minmax(0, 1fr)` so the office map absorbs remaining width without causing page overflow.
 - Sidebar and right rail remain independent regions; the top status bar spans the main and right-rail columns.
 
+## AI Core Concept
+
+- `CHELA-X Core` is the central room of the headquarters and acts as the visual and routing hub for every workflow.
+- Workflows always travel from room edge to corridor, through the AI Core, then back through corridor space to the destination.
+- The AI Core is not a dashboard widget; it is the building’s command chamber and should remain visually dominant.
+
 ## Office Room Grid
 
-- Office floor uses a fixed 4-column room grid.
-- Row 1: `CEO Office | Strategy Room | News Room | AI Lab`
-- Row 2: `Image Studio | Video Studio | Content Studio | Data Center`
-- Row 3: `Audit & Compliance | Audit & Compliance | Revenue Center | Revenue Center`
+- Office floor uses a fixed 5-column by 5-row grid with explicit corridor lanes and a central AI Core.
+- Top band: `CEO Office | Strategy Room | News Room`
+- Central vertical stack: `CEO Office`, `Image Studio`, `Content Studio` on the left; `AI Lab`, `Video Studio`, `Data Center` on the right.
+- Bottom band: `Audit & Compliance | Revenue Center`
 - Shared room gap token: `--room-gap`
 - Shared room padding token: `--room-pad`
 - Shared room radius token: `--room-radius`
@@ -40,24 +52,30 @@
 - Standard rooms show a maximum of two visible desks.
 - Bottom span rooms may show up to four desks in a 2x2 grid.
 - Overflow agents are represented as `+N agents`.
-- Each workstation contains desk surface, monitor, chair marker, Digital Employee character, status light, and compact name or ID.
-- Agent role is hidden from the persistent room view and exposed by hover tooltip or inspector selection.
+- Each workstation contains desk surface, monitor, chair marker, Digital Employee character, and status light.
+- Persistent map view shows only the employee name and status.
+- Agent role, model, queue, and task detail are Inspector-only information.
 
-## Digital Employee Character Rules
+## Digital Employee Rules
 
 - Characters are original CHELA-X mascots built as inline SVG.
-- Shared visual base: rounded body, screen face, two eyes, status light.
+- Shared visual base: rounded body, screen face, animated eyes, breathing motion, and status LED.
 - Department identity is expressed through accent color and accessory rather than separate mascot families.
-- Supported states: `running`, `idle`, `waiting`, `warning`, `error`, `offline`.
+- Supported states: `running`, `idle`, `thinking`, `warning`, `error`, `offline`.
+- Selected employees receive a glow field so workstation focus is clear without adding more text.
 
-## Workflow Routing Rules
+## Workflow Philosophy
 
-- Workflow overlay renders behind room content.
-- Room-edge anchor ports are used for ingress and egress.
-- Data-authored waypoints are interpreted as percentages of the map surface.
-- Primary routes render by default.
-- Secondary routes render only when their related room is selected.
-- Unrelated routes remain dim and never render at full-opacity over primary text.
+- Workflow overlay renders behind room content and inside corridor space.
+- Routes should not cut across room titles, desk labels, or employee mascots.
+- Primary routes remain visible at idle; secondary routes stay subdued until context selection makes them relevant.
+- Motion language uses pulses, traveling highlights, and priority color to communicate flow instead of labels.
+
+## Visual Language
+
+- Premium enterprise tone comes from layered glass, warm overhead lighting, cool operational glow, floor reflections, and restrained gradients.
+- No two departments should read as identical; identity comes from furniture silhouettes, wall treatments, palette, and accessory lighting.
+- Room selection, workflow selection, and employee selection each need distinct but related glow behavior.
 
 ## Overflow Prevention Rules
 
@@ -72,9 +90,14 @@
 - `1600x900`
 - `1366x768`
 
+## Future Integration Plan
+
+- S0.4 remains frontend-only and keeps all kernel and backend integration out of scope.
+- S0.5 may add live events, zoom, and mini-map behavior on top of this visual foundation without reworking the component architecture.
+- Runtime-backed presence, workflow telemetry, and command signals can later map onto the AI Core and digital employee state model.
+
 ## Deferred Features
 
 - Zoom and pan interactions
-- 3D or isometric floor rendering
 - Dense multi-lane workflow simulation
 - Runtime-backed enterprise telemetry
