@@ -78,6 +78,7 @@ The adapter boundary is:
 Current implementation:
 
 - `MockStudioDataSource`
+- S2 adds [lib/studio-queries.ts](/home/chela-x/chela-x-studio/lib/studio-queries.ts:1) as a read-only page-query layer built on top of the data source and selector registry.
 
 Out of scope for S0.5:
 
@@ -244,12 +245,27 @@ This disclosure is intentional. The Studio should not imply that Kernel runtime 
 When Kernel integration starts later, the intended change surface is:
 
 - replace `MockStudioDataSource` with a Kernel-backed adapter
+- keep the route-level query layer read-only and redirect it to the Kernel-backed adapter
 - preserve the entity model
 - preserve the selector layer
 - preserve the canonical selection model
 - preserve the room/core/workflow UI composition
+- preserve the multi-route application shell and entity detail navigation
 
 The UI should not need to be rebuilt to adopt runtime state.
+
+## S2 Web Application Boundary
+
+S2 converts the Studio from a single-screen prototype into a multi-route read-only web application.
+
+The Digital Twin architecture does not change:
+
+- mock data still enters through `MockStudioDataSource`
+- stable entity lookups still depend on `studio-selectors`
+- route pages still render stable entities and stable relationships
+- detail pages do not execute commands or mutate runtime state
+
+The new route layer is documented in [docs/WEB-APP.md](/home/chela-x/chela-x-studio/docs/WEB-APP.md:1).
 
 ## Explicitly Out Of Scope
 

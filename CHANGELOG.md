@@ -1,5 +1,15 @@
 # Changelog
 
+## S2 Production Web Application Foundation
+
+- added a reusable multi-route Studio application shell with persistent navigation and mock-mode disclosure
+- preserved the signature Top View experience while embedding it inside the web application
+- added dashboard, agents, workflows, tasks, decisions, policies, audit, revenue, reports, and settings routes
+- added entity detail pages for agents, workflows, tasks, and decisions with safe not-found behavior
+- added read-only query helpers on top of the mock data source and selector registry
+- added loading, error, empty, and not-found states for the new route surface
+- documented the route map, shell responsibilities, responsive strategy, and deferred mutation scope
+
 ## S1 Living Enterprise Headquarters
 
 - redesigned room interiors to feel like distinct departments inside one enterprise building

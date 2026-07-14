@@ -10,10 +10,10 @@
 
 ## Desktop Shell Grid
 
-- Application shell uses three desktop columns: fixed sidebar, flexible main surface, fixed or clamped right rail.
-- Desktop rows are fixed top bar, flexible content row, and fixed bottom operations row.
-- Main content uses `minmax(0, 1fr)` so the office map absorbs remaining width without causing page overflow.
-- Sidebar and right rail remain independent regions; the top status bar spans the main and right-rail columns.
+- S2 introduces a shared web-app shell: persistent sidebar, compact top bar, main content, and optional contextual inspector.
+- The Top View keeps its specialized internal layout inside that shell.
+- Normal web-app pages use cleaner content panels and metric surfaces than the immersive headquarters map.
+- Main content uses `minmax(0, 1fr)` so immersive and standard pages both avoid destructive overflow.
 
 ## AI Core Concept
 
@@ -100,11 +100,14 @@
 - `1920x1080`
 - `1600x900`
 - `1366x768`
+- tablet readable fallback
+- narrow-screen drawer navigation for the web-app shell
 
 ## Future Integration Plan
 
 - S0.4 remains frontend-only and keeps all kernel and backend integration out of scope.
 - S0.5 introduces the digital twin entity model and mock data adapter boundary without beginning Kernel integration.
+- S2 introduces the route-level web-app foundation, entity detail navigation, and read-only loading/error/not-found behavior.
 - Runtime-backed presence, workflow telemetry, and command signals can later map onto the AI Core and digital employee state model.
 
 ## Deferred Features
