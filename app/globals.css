@@ -257,10 +257,115 @@ textarea {
   pointer-events: none;
 }
 
+.core-reactor-stage {
+  --core-ring-outer-size: clamp(9rem, 14vw, 13rem);
+  --core-ring-middle-size: calc(var(--core-ring-outer-size) * 0.78);
+  --core-ring-inner-size: calc(var(--core-ring-outer-size) * 0.58);
+  --core-orb-size: calc(var(--core-ring-outer-size) * 0.19);
+  position: relative;
+  display: grid;
+  width: var(--core-ring-outer-size);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-inline: auto;
+  isolation: isolate;
+}
+
+.core-reactor-ring,
+.core-reactor-energy-field,
+.core-reactor-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  transform-origin: 50% 50%;
+}
+
+.core-reactor-ring {
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+.core-reactor-ring.ring-outer {
+  width: var(--core-ring-outer-size);
+  height: var(--core-ring-outer-size);
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.025),
+    0 0 28px rgba(34, 211, 238, 0.08);
+  animation: core-spin-clockwise 22s linear infinite;
+}
+
+.core-reactor-ring.ring-middle {
+  width: var(--core-ring-middle-size);
+  height: var(--core-ring-middle-size);
+  border: 1px solid rgba(167, 243, 208, 0.18);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 0 22px rgba(52, 211, 153, 0.06);
+  animation: core-spin-counterclockwise 15s linear infinite;
+}
+
+.core-reactor-ring.ring-inner {
+  width: var(--core-ring-inner-size);
+  height: var(--core-ring-inner-size);
+  border: 1px solid rgba(165, 243, 252, 0.22);
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.12), transparent 62%);
+  box-shadow: 0 0 36px rgba(34, 211, 238, 0.1);
+}
+
+.core-reactor-energy-field {
+  width: calc(var(--core-ring-inner-size) * 0.72);
+  height: calc(var(--core-ring-inner-size) * 0.72);
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 1px solid rgba(165, 243, 252, 0.22);
+  background: radial-gradient(
+    circle,
+    rgba(103, 232, 249, 0.18),
+    rgba(8, 26, 37, 0.08) 58%,
+    transparent 70%
+  );
+  box-shadow: 0 0 45px rgba(34, 211, 238, 0.18);
+}
+
+.core-reactor-orb {
+  width: var(--core-orb-size);
+  height: var(--core-orb-size);
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(165, 243, 252, 0.88),
+    rgba(34, 211, 238, 0.45) 42%,
+    rgba(6, 14, 24, 0.18) 70%,
+    transparent 75%
+  );
+  box-shadow: 0 0 28px rgba(125, 211, 252, 0.46);
+}
+
 .office-room {
   box-shadow:
     0 18px 34px rgba(1, 6, 14, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+@keyframes core-spin-clockwise {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes core-spin-counterclockwise {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
 }
 
 ::-webkit-scrollbar {
@@ -307,6 +412,11 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .core-reactor-ring.ring-outer,
+  .core-reactor-ring.ring-middle {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
