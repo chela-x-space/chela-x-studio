@@ -16,6 +16,10 @@ interface SurfaceMetric {
   height: number;
 }
 
+function centerPoint(rect: RectMetric) {
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
 function anchorPoint(rect: RectMetric, side: AnchorSide) {
   if (side === "top") {
     return { x: rect.left + rect.width / 2, y: rect.top };
@@ -58,14 +62,73 @@ function linePath(points: Array<{ x: number; y: number }>) {
   return path;
 }
 
+function hubSide(rect: RectMetric, hub: RectMetric): AnchorSide {
+  const roomCenter = centerPoint(rect);
+  const hubCenter = centerPoint(hub);
+  const deltaX = roomCenter.x - hubCenter.x;
+  const deltaY = roomCenter.y - hubCenter.y;
+
+  if (Math.abs(deltaX) > Math.abs(deltaY)) {
+    return deltaX < 0 ? "right" : "left";
+  }
+
+  return deltaY < 0 ? "bottom" : "top";
+}
+
+function laneCoordinates(hub: RectMetric) {
+  return {
+    north: hub.top - 26,
+    south: hub.top + hub.height + 26,
+    west: hub.left - 26,
+    east: hub.left + hub.width + 26,
+  };
+}
+
+function legPoints(point: { x: number; y: number }, side: AnchorSide, hub: RectMetric) {
+  const lanes = laneCoordinates(hub);
+  const hubCenter = centerPoint(hub);
+
+  if (side === "left") {
+    return [
+      { x: lanes.west, y: point.y },
+      { x: lanes.west, y: hubCenter.y },
+      { x: hub.left, y: hubCenter.y },
+    ];
+  }
+
+  if (side === "right") {
+    return [
+      { x: lanes.east, y: point.y },
+      { x: lanes.east, y: hubCenter.y },
+      { x: hub.left + hub.width, y: hubCenter.y },
+    ];
+  }
+
+  if (side === "top") {
+    return [
+      { x: point.x, y: lanes.north },
+      { x: hubCenter.x, y: lanes.north },
+      { x: hubCenter.x, y: hub.top },
+    ];
+  }
+
+  return [
+    { x: point.x, y: lanes.south },
+    { x: hubCenter.x, y: lanes.south },
+    { x: hubCenter.x, y: hub.top + hub.height },
+  ];
+}
+
 export function WorkflowOverlay({
   links,
   roomMetrics,
+  coreMetric,
   surface,
   selectedRoomId,
 }: {
   links: WorkflowLink[];
   roomMetrics: Record<string, RectMetric>;
+  coreMetric: RectMetric | null;
   surface: SurfaceMetric;
   selectedRoomId: string | null;
 }) {
@@ -75,7 +138,7 @@ export function WorkflowOverlay({
         const fromRect = roomMetrics[link.from];
         const toRect = roomMetrics[link.to];
 
-        if (!fromRect || !toRect || surface.width === 0 || surface.height === 0) {
+        if (!fromRect || !toRect || !coreMetric || surface.width === 0 || surface.height === 0) {
           return null;
         }
 
@@ -89,13 +152,15 @@ export function WorkflowOverlay({
         const end = anchorPoint(toRect, link.toSide);
         const startPort = portPoint(start, link.fromSide);
         const endPort = portPoint(end, link.toSide);
-        const routePoints = (link.waypoints ?? []).map((point) => ({
-          x: (point.x / 100) * surface.width,
-          y: (point.y / 100) * surface.height,
-        }));
-        const path = linePath([start, startPort, ...routePoints, endPort, end]);
+        const sourceHubSide = hubSide(fromRect, coreMetric);
+        const targetHubSide = hubSide(toRect, coreMetric);
+        const hubCenter = centerPoint(coreMetric);
+        const sourceLeg = legPoints(startPort, sourceHubSide, coreMetric);
+        const targetLeg = legPoints(endPort, targetHubSide, coreMetric).reverse();
+        const path = linePath([start, startPort, ...sourceLeg, hubCenter, ...targetLeg, endPort, end]);
         const color = routeColor(link.category);
         const muted = !selected;
+        const widthBoost = link.state === "critical" ? 0.8 : link.state === "elevated" ? 0.35 : 0;
 
         return (
           <g key={link.id}>
@@ -103,8 +168,8 @@ export function WorkflowOverlay({
               d={path}
               fill="none"
               stroke={color}
-              strokeOpacity={muted ? 0.1 : 0.24}
-              strokeWidth={muted ? 2 : 3.6}
+              strokeOpacity={muted ? 0.1 : 0.26}
+              strokeWidth={(muted ? 2 : 3.6) + widthBoost}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -112,18 +177,34 @@ export function WorkflowOverlay({
               d={path}
               fill="none"
               stroke={color}
-              strokeOpacity={muted ? 0.22 : 0.72}
-              strokeWidth={muted ? 1.1 : 2.1}
+              strokeOpacity={muted ? 0.2 : 0.78}
+              strokeWidth={(muted ? 1.1 : 2.1) + widthBoost * 0.45}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeDasharray="9 13"
+              strokeDasharray={link.state === "critical" ? "7 10" : "9 13"}
               animate={{ strokeDashoffset: [0, -56] }}
               transition={{ duration: selected ? 2.8 : 4.8, ease: "linear", repeat: Infinity }}
             />
+            <motion.path
+              d={path}
+              fill="none"
+              stroke="#ffffff"
+              strokeOpacity={selected ? 0.22 : 0}
+              strokeWidth="1.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              animate={{ pathLength: [0.04, 1, 0.04], opacity: selected ? [0.12, 0.28, 0.12] : 0 }}
+              transition={{ duration: 2.6, ease: "easeInOut", repeat: Infinity }}
+            />
             {selected ? (
-              <circle r="3.2" fill={color} opacity="0.9">
-                <animateMotion dur="4s" repeatCount="indefinite" path={path} />
-              </circle>
+              <>
+                <circle r="3.2" fill={color} opacity="0.9">
+                  <animateMotion dur="4s" repeatCount="indefinite" path={path} />
+                </circle>
+                <circle r="2.2" fill="#ffffff" opacity="0.8">
+                  <animateMotion dur="2.4s" repeatCount="indefinite" path={path} />
+                </circle>
+              </>
             ) : null}
           </g>
         );

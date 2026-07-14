@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AICoreRoom } from "@/components/ai-core-room";
 import { OfficeRoom } from "@/components/office-room";
 import { WorkflowOverlay } from "@/components/workflow-overlay";
 import type { Room, WorkflowLink } from "@/types/studio";
@@ -34,7 +35,9 @@ export function OfficeMap({
 }) {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const roomRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const coreRef = useRef<HTMLDivElement | null>(null);
   const [roomMetrics, setRoomMetrics] = useState<Record<string, RectMetric>>({});
+  const [coreMetric, setCoreMetric] = useState<RectMetric | null>(null);
   const [surface, setSurface] = useState<SurfaceMetric>({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -51,6 +54,17 @@ export function OfficeMap({
         width: containerRect.width,
         height: containerRect.height,
       });
+      const coreNode = coreRef.current;
+
+      if (coreNode) {
+        const rect = coreNode.getBoundingClientRect();
+        setCoreMetric({
+          left: rect.left - containerRect.left,
+          top: rect.top - containerRect.top,
+          width: rect.width,
+          height: rect.height,
+        });
+      }
 
       rooms.forEach((room) => {
         const node = roomRefs.current[room.id];
@@ -73,6 +87,9 @@ export function OfficeMap({
 
     const observer = new ResizeObserver(() => measure());
     observer.observe(container);
+    if (coreRef.current) {
+      observer.observe(coreRef.current);
+    }
     rooms.forEach((room) => {
       const node = roomRefs.current[room.id];
       if (node) {
@@ -101,7 +118,7 @@ export function OfficeMap({
             Office Map
           </div>
           <div className="mt-1.5 truncate font-display text-[clamp(0.95rem,0.95vw,1.2rem)] text-white">
-            Enterprise Office Grid
+            Enterprise Headquarters
           </div>
         </div>
         <div className="shrink-0 rounded-2xl border border-white/8 bg-white/[0.04] px-3 py-2 text-right text-[11px]">
@@ -117,15 +134,26 @@ export function OfficeMap({
         className="office-shell relative flex-1 overflow-hidden rounded-[calc(var(--panel-radius)-0.2rem)] border border-white/8 bg-[radial-gradient(circle_at_top,rgba(86,224,255,0.12),transparent_30%),linear-gradient(180deg,#07101a,#050b14)] p-[var(--room-gap)]"
       >
         <div className="office-corridor absolute inset-[var(--room-gap)] rounded-[calc(var(--panel-radius)-0.5rem)]" />
+        <div className="office-corridor-vertical absolute bottom-[var(--room-gap)] left-[22.5%] top-[var(--room-gap)] w-[calc(var(--room-gap)*1.55)] -translate-x-1/2 rounded-full" />
+        <div className="office-corridor-vertical absolute bottom-[var(--room-gap)] left-1/2 top-[var(--room-gap)] w-[calc(var(--room-gap)*1.65)] -translate-x-1/2 rounded-full" />
+        <div className="office-corridor-vertical absolute bottom-[var(--room-gap)] right-[22.5%] top-[var(--room-gap)] w-[calc(var(--room-gap)*1.55)] translate-x-1/2 rounded-full" />
+        <div className="office-corridor-horizontal absolute left-[var(--room-gap)] right-[var(--room-gap)] top-1/2 h-[calc(var(--room-gap)*1.65)] -translate-y-1/2 rounded-full" />
+        <div className="office-corridor-horizontal absolute bottom-[18%] left-[10%] right-[10%] h-[calc(var(--room-gap)*1.3)] rounded-full opacity-60" />
 
         <WorkflowOverlay
           links={links}
           roomMetrics={roomMetrics}
+          coreMetric={coreMetric}
           surface={surface}
           selectedRoomId={selectedRoomId}
         />
 
-        <div className="office-building relative z-10 grid h-full min-h-0 grid-cols-4 grid-rows-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.05fr)] gap-[var(--room-gap)] [grid-template-areas:'ceo_strategy_news_aiLab''image_video_content_data''audit_audit_revenue_revenue']">
+        <div className="office-building relative z-10 grid h-full min-h-0 grid-cols-[1.02fr_0.18fr_1.05fr_0.18fr_1.02fr] grid-rows-[1fr_1fr_1fr_1fr_1.08fr] gap-[var(--room-gap)] [grid-template-areas:'ceo_spine_strategy_bridge_news''ceo_spine_core_bridge_aiLab''image_spine_core_bridge_video''content_spine_core_bridge_data''audit_audit_south_revenue_revenue']">
+          <AICoreRoom
+            registerRef={(node) => {
+              coreRef.current = node;
+            }}
+          />
           {rooms.map((room) => (
             <OfficeRoom
               key={room.id}
