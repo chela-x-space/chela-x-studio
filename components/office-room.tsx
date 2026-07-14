@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { AgentDesk } from "@/components/agent-desk";
 import type { DigitalEmployee, Room, Workstation } from "@/types/studio";
 
+type RoomSizeCategory = "compact" | "standard" | "wide" | "large" | "utility";
+
 function visibleWorkstations(
   workstations: Workstation[],
   selectedWorkstationId: string | null,
@@ -242,6 +244,47 @@ function RoomScene({ variant }: { variant: Room["presentation"]["variant"] }) {
   }
 }
 
+function roomSizeCategory(room: Room): RoomSizeCategory {
+  switch (room.gridArea) {
+    case "ceo":
+    case "audit":
+    case "revenue":
+      return "wide";
+    case "data":
+      return "utility";
+    default:
+      return "standard";
+  }
+}
+
+function roomSizeClass(category: RoomSizeCategory) {
+  switch (category) {
+    case "wide":
+      return "room-size-wide";
+    case "utility":
+      return "room-size-utility";
+    case "compact":
+      return "room-size-compact";
+    case "large":
+      return "room-size-large";
+    case "standard":
+    default:
+      return "room-size-standard";
+  }
+}
+
+function workstationSurfaceClass(category: RoomSizeCategory, wideRoom: boolean) {
+  if (wideRoom) {
+    return "room-workstations room-workstations-wide";
+  }
+
+  if (category === "utility") {
+    return "room-workstations room-workstations-utility";
+  }
+
+  return "room-workstations room-workstations-standard";
+}
+
 export const OfficeRoom = memo(function OfficeRoom({
   room,
   workstations,
@@ -269,6 +312,7 @@ export const OfficeRoom = memo(function OfficeRoom({
   onSelectEmployee: (employeeId: string) => void;
   registerRef: (roomId: string, node: HTMLDivElement | null) => void;
 }) {
+  const sizeCategory = roomSizeCategory(room);
   const wideRoom = room.gridArea === "audit" || room.gridArea === "revenue";
   const limit = wideRoom ? 4 : 2;
   const visible = useMemo(
@@ -291,7 +335,7 @@ export const OfficeRoom = memo(function OfficeRoom({
         }
       }}
       whileHover={{ scale: 1.006 }}
-      className={`office-room relative flex min-h-0 min-w-0 cursor-pointer flex-col overflow-hidden rounded-[var(--room-radius)] border ${room.presentation.wallTint} bg-[rgba(5,13,22,0.6)] p-[var(--room-pad)] transition focus-within:ring-2 focus-within:ring-cyan-300/60 ${
+      className={`office-room ${roomSizeClass(sizeCategory)} relative flex min-h-0 min-w-0 cursor-pointer flex-col overflow-hidden rounded-[var(--room-radius)] border ${room.presentation.wallTint} bg-[rgba(5,13,22,0.6)] p-[var(--room-pad)] transition focus-within:ring-2 focus-within:ring-cyan-300/60 ${
         selected
           ? "ring-1 ring-cyan-300/55 shadow-[0_0_0_1px_rgba(103,232,249,0.18),0_0_38px_rgba(34,211,238,0.16)]"
           : related
@@ -340,8 +384,8 @@ export const OfficeRoom = memo(function OfficeRoom({
           <span className="shrink-0">{room.activeEmployeeIds.length} employees</span>
         </div>
 
-        <div className="mt-3 flex min-h-0 flex-1 flex-col rounded-[1.2rem] border border-white/7 bg-black/[0.16] p-2.5 backdrop-blur-sm">
-          <div className={`grid min-h-0 flex-1 gap-2 ${wideRoom ? "grid-cols-2 grid-rows-2" : "grid-cols-2"}`}>
+        <div className={`mt-3 flex min-h-0 flex-col rounded-[1.2rem] border border-white/7 bg-black/[0.16] p-2.5 backdrop-blur-sm ${workstationSurfaceClass(sizeCategory, wideRoom)}`}>
+          <div className={`grid h-full min-h-0 gap-2 ${wideRoom ? "grid-cols-2 grid-rows-2" : "grid-cols-2"}`}>
             {visible.map((workstation) => {
               const employee = workstation.assignedEmployeeId
                 ? employeesById.get(workstation.assignedEmployeeId) ?? null

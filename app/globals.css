@@ -21,6 +21,15 @@
   --room-pad: clamp(0.72rem, 0.8vw, 0.95rem);
   --room-inner-pad: 0.55rem;
   --corridor-glow: rgba(103, 232, 249, 0.18);
+  --floor-row-top: clamp(5.9rem, 10vh, 7rem);
+  --floor-row-mid: clamp(6.8rem, 11.4vh, 8.1rem);
+  --floor-row-low: clamp(6rem, 10.2vh, 7.2rem);
+  --floor-row-bottom: clamp(5.8rem, 9.8vh, 6.9rem);
+  --room-height-compact: clamp(6.1rem, 9.8vh, 7.2rem);
+  --room-height-standard: clamp(7.1rem, 11vh, 8.3rem);
+  --room-height-wide: clamp(7rem, 10.6vh, 8rem);
+  --room-height-utility: clamp(8.4rem, 13vh, 9.8rem);
+  --room-height-large: clamp(19rem, 32vh, 23rem);
 }
 
 * {
@@ -379,10 +388,70 @@ textarea {
     inset 0 1px 0 rgba(255, 255, 255, 0.02);
 }
 
+.room-size-compact,
+.room-size-standard,
+.room-size-wide,
+.room-size-large,
+.room-size-utility,
+.ai-core-room {
+  align-self: start;
+}
+
+.room-size-compact {
+  aspect-ratio: 1.28 / 1;
+  min-height: var(--room-height-compact);
+  max-height: calc(var(--room-height-compact) + 0.45rem);
+}
+
+.room-size-standard {
+  aspect-ratio: 1.58 / 1;
+  min-height: var(--room-height-standard);
+  max-height: calc(var(--room-height-standard) + 0.6rem);
+}
+
+.room-size-wide {
+  aspect-ratio: 2.16 / 1;
+  min-height: var(--room-height-wide);
+  max-height: calc(var(--room-height-wide) + 0.65rem);
+}
+
+.room-size-utility {
+  aspect-ratio: 1.34 / 1;
+  min-height: var(--room-height-utility);
+  max-height: calc(var(--room-height-utility) + 0.8rem);
+}
+
+.room-size-large,
+.ai-core-room {
+  align-self: center;
+  aspect-ratio: 1.04 / 1;
+  min-height: var(--room-height-large);
+  max-height: calc(var(--room-height-large) + 1rem);
+}
+
 .ai-core-room {
   box-shadow:
     0 28px 60px rgba(1, 10, 18, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.room-workstations {
+  overflow: hidden;
+}
+
+.room-workstations-standard {
+  min-height: 6rem;
+  max-height: 6.7rem;
+}
+
+.room-workstations-wide {
+  min-height: 6.6rem;
+  max-height: 7.4rem;
+}
+
+.room-workstations-utility {
+  min-height: 6.9rem;
+  max-height: 7.8rem;
 }
 
 @keyframes core-spin-clockwise {
@@ -439,6 +508,17 @@ textarea {
     min-height: 860px;
   }
 
+  :root {
+    --floor-row-top: clamp(5.7rem, 9.2vh, 6.6rem);
+    --floor-row-mid: clamp(6.2rem, 10.3vh, 7.3rem);
+    --floor-row-low: clamp(5.8rem, 9.6vh, 6.8rem);
+    --floor-row-bottom: clamp(5.5rem, 9vh, 6.5rem);
+    --room-height-standard: clamp(6.6rem, 10.4vh, 7.6rem);
+    --room-height-wide: clamp(6.4rem, 10vh, 7.2rem);
+    --room-height-utility: clamp(7.7rem, 12vh, 8.8rem);
+    --room-height-large: clamp(17rem, 29vh, 20.5rem);
+  }
+
   .core-reactor-stage {
     --core-ring-outer-size: clamp(9.8rem, 22vw, 13.2rem);
   }
@@ -447,6 +527,13 @@ textarea {
 @media (max-width: 767px) {
   .office-shell {
     min-height: 1080px;
+  }
+
+  :root {
+    --room-height-standard: clamp(6.1rem, 9.6vh, 7rem);
+    --room-height-wide: clamp(6rem, 9.3vh, 6.8rem);
+    --room-height-utility: clamp(7.1rem, 10.8vh, 8rem);
+    --room-height-large: clamp(15.5rem, 25vh, 18rem);
   }
 
   .core-reactor-stage {
