@@ -1,5 +1,25 @@
 export type DeskStatus = "active" | "review" | "sync" | "watch";
 
+export type DigitalEmployeeState =
+  | "running"
+  | "idle"
+  | "waiting"
+  | "warning"
+  | "error"
+  | "offline";
+
+export type DepartmentVariant =
+  | "executive"
+  | "strategy"
+  | "news"
+  | "ai-lab"
+  | "image"
+  | "video"
+  | "content"
+  | "data"
+  | "audit"
+  | "revenue";
+
 export type RouteCategory =
   | "decision"
   | "news"
@@ -61,6 +81,7 @@ export interface WorkflowLink {
   to: string;
   category: RouteCategory;
   state: "stable" | "elevated" | "critical";
+  visibility: "primary" | "secondary";
   throughput: string;
   fromSide: AnchorSide;
   toSide: AnchorSide;

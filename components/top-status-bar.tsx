@@ -10,17 +10,21 @@ function Kpi({
   tone: string;
 }) {
   return (
-    <div className="rounded-[1.15rem] border border-white/8 bg-white/[0.04] px-3 py-2.5">
-      <div className="text-[10px] uppercase tracking-[0.28em] text-studio-mist/60">{label}</div>
-      <div className={`mt-1.5 font-display text-lg ${tone}`}>{value}</div>
+    <div className="min-w-0 rounded-[1.1rem] border border-white/8 bg-white/[0.04] px-3 py-2.5">
+      <div className="truncate text-[clamp(0.6rem,0.55vw,0.75rem)] uppercase tracking-[0.24em] text-studio-mist/60" title={label}>
+        {label}
+      </div>
+      <div className={`mt-1 truncate font-display text-[clamp(0.9rem,0.9vw,1.2rem)] ${tone}`}>
+        {value}
+      </div>
     </div>
   );
 }
 
 export function TopStatusBar({ currentTime }: { currentTime: string }) {
   return (
-    <header className="studio-panel flex h-full items-center justify-between rounded-[2rem] px-5 py-4">
-      <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+    <header className="studio-panel flex h-full min-w-0 items-center gap-4 rounded-[var(--panel-radius)] px-4 py-3 xl:px-5">
+      <div className="grid min-w-0 flex-1 grid-cols-3 gap-2 lg:grid-cols-6">
         <Kpi label="Enterprise Health" value="97%" tone="text-emerald-300" />
         <Kpi label="System Load" value="64%" tone="text-cyan-100" />
         <Kpi label="Active Agents" value="26" tone="text-white" />
@@ -29,7 +33,7 @@ export function TopStatusBar({ currentTime }: { currentTime: string }) {
         <Kpi label="Revenue Today" value="$182K" tone="text-emerald-300" />
       </div>
 
-      <div className="ml-4 hidden items-center gap-3 xl:flex">
+      <div className="hidden shrink-0 items-center gap-3 xl:flex">
         <div className="rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-2.5">
           <div className="flex items-center gap-2 text-studio-mist">
             <StudioIcon name="clock" className="h-4 w-4" />

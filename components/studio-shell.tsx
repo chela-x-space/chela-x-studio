@@ -39,17 +39,17 @@ export function StudioShell() {
   );
 
   return (
-    <main className="h-screen overflow-hidden bg-[#040913] p-4 text-white">
-      <div className="studio-app-grid mx-auto grid h-full max-w-[1820px] gap-4 xl:grid-cols-[92px_minmax(0,1fr)_360px] xl:grid-rows-[88px_minmax(0,1fr)_208px]">
-        <div className="xl:row-span-3">
+    <main className="h-screen overflow-hidden bg-[#040913] p-[var(--shell-gap)] text-white">
+      <div className="studio-app-grid mx-auto grid h-full max-w-[1880px] gap-[var(--shell-gap)]">
+        <div className="min-w-0 xl:row-span-3">
           <Sidebar />
         </div>
 
-        <div className="xl:col-start-2 xl:row-start-1">
+        <div className="min-w-0 xl:col-start-2 xl:col-span-2 xl:row-start-1">
           <TopStatusBar currentTime={currentTime} />
         </div>
 
-        <div className="min-h-0 xl:col-start-2 xl:row-start-2">
+        <div className="min-h-0 min-w-0 xl:col-start-2 xl:row-start-2">
           <OfficeMap
             rooms={rooms}
             links={workflowLinks}
@@ -70,7 +70,7 @@ export function StudioShell() {
           />
         </div>
 
-        <div className="min-h-0 xl:col-start-3 xl:row-span-2 xl:row-start-1">
+        <div className="min-h-0 min-w-0 xl:col-start-3 xl:row-start-2">
           <RightRail
             room={selectedRoom}
             desk={selectedDesk}
@@ -83,7 +83,7 @@ export function StudioShell() {
           />
         </div>
 
-        <div className="min-h-0 xl:col-start-2 xl:col-span-2 xl:row-start-3">
+        <div className="min-h-0 min-w-0 xl:col-start-2 xl:col-span-2 xl:row-start-3">
           <BottomOperationsPanel room={selectedRoom} desk={selectedDesk} />
         </div>
       </div>
