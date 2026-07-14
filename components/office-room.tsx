@@ -103,7 +103,9 @@ function RoomScene({ variant }: { variant: Room["presentation"]["variant"] }) {
           <AmbientPulse className="left-[12%] top-[10%] h-[18%] w-[34%]" color="rgba(250,204,21,0.28)" duration={4.4} />
           <div className={`${commonWall} left-[8%] top-[12%] h-[18%] w-[84%] bg-[linear-gradient(180deg,rgba(250,204,21,0.16),rgba(255,255,255,0.02))]`} />
           <MonitorRow count={3} className="left-[16%] top-[16%] h-[10%] w-[54%]" accent="from-amber-200/70 via-sky-200/30 to-cyan-200/15" />
+          <div className="absolute right-[14%] top-[16%] h-[14%] w-[12%] rounded-[0.95rem] border border-white/8 bg-[linear-gradient(180deg,rgba(30,41,59,0.96),rgba(15,23,42,0.9))]" />
           <div className="absolute bottom-[19%] left-1/2 h-[20%] w-[48%] -translate-x-1/2 rounded-[1.25rem] border border-cyan-100/10 bg-[linear-gradient(180deg,rgba(56,45,27,0.92),rgba(19,23,31,0.98))] shadow-[0_12px_34px_rgba(0,0,0,0.28)]" />
+          <div className="absolute bottom-[34%] left-1/2 h-[9%] w-[24%] -translate-x-1/2 rounded-[999px] border border-amber-200/12 bg-[linear-gradient(180deg,rgba(69,39,10,0.46),rgba(16,16,22,0.92))]" />
           <div className="absolute bottom-[17%] left-[23%] h-[12%] w-[12%] rounded-[1rem] border border-white/8 bg-slate-950/92" />
           <div className="absolute bottom-[17%] right-[23%] h-[12%] w-[12%] rounded-[1rem] border border-white/8 bg-slate-950/92" />
           <div className="absolute bottom-[12%] left-1/2 h-[9%] w-[18%] -translate-x-1/2 rounded-[999px] border border-white/8 bg-slate-950/92" />
@@ -154,6 +156,8 @@ function RoomScene({ variant }: { variant: Room["presentation"]["variant"] }) {
             ))}
           </div>
           <div className="absolute inset-x-[18%] bottom-[16%] h-[14%] rounded-[1rem] border border-white/8 bg-[linear-gradient(180deg,rgba(36,12,51,0.56),rgba(12,9,24,0.94))]" />
+          <div className="absolute left-[18%] bottom-[34%] h-[10%] w-[20%] rounded-[0.9rem] border border-cyan-200/10 bg-slate-950/78" />
+          <div className="absolute right-[18%] bottom-[34%] h-[10%] w-[20%] rounded-[0.9rem] border border-cyan-200/10 bg-slate-950/78" />
           <AmbientPulse className="left-[35%] top-[40%] h-[16%] w-[16%]" color="rgba(217,70,239,0.28)" />
         </>
       );
@@ -180,6 +184,7 @@ function RoomScene({ variant }: { variant: Room["presentation"]["variant"] }) {
             animate={{ x: ["0%", "120%", "0%"] }}
             transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
           />
+          <div className="absolute right-[16%] bottom-[23%] h-[8%] w-[10%] rounded-[0.85rem] border border-pink-200/12 bg-slate-950/82" />
         </>
       );
     case "content":
@@ -202,6 +207,7 @@ function RoomScene({ variant }: { variant: Room["presentation"]["variant"] }) {
             <div className="h-[84%] w-[21%] rounded-[0.9rem] border border-amber-200/12 bg-[linear-gradient(180deg,rgba(69,39,10,0.58),rgba(9,12,17,0.96))]" />
             <div className="h-[92%] w-[21%] rounded-[0.9rem] border border-amber-200/12 bg-[linear-gradient(180deg,rgba(69,39,10,0.58),rgba(9,12,17,0.96))]" />
           </div>
+          <div className="absolute bottom-[14%] left-[18%] h-[6%] w-[64%] rounded-full bg-cyan-200/12 blur-[2px]" />
         </>
       );
     case "audit":
@@ -296,11 +302,13 @@ export const OfficeRoom = memo(function OfficeRoom({
     >
       <div className={`absolute inset-0 rounded-[var(--room-radius)] bg-gradient-to-br ${room.presentation.glow}`} />
       <div className={`absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] bg-gradient-to-br ${room.presentation.floorTint}`} />
+      <div className="absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] bg-[radial-gradient(circle_at_50%_102%,rgba(255,255,255,0.12),transparent_30%)] opacity-75" />
       <div className="absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] border border-white/6 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_34%)]" />
       <div className="absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] bg-[linear-gradient(135deg,rgba(255,255,255,0.015)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.015)_50%,rgba(255,255,255,0.015)_75%,transparent_75%,transparent)] bg-[length:22px_22px] opacity-40" />
       <div className="absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] shadow-[inset_0_18px_38px_rgba(255,255,255,0.03),inset_0_-34px_40px_rgba(2,6,23,0.44)]" />
       <div className="absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] bg-[radial-gradient(circle_at_50%_100%,rgba(255,255,255,0.06),transparent_34%)] opacity-70" />
       <div className="absolute left-[9%] right-[9%] top-[32%] h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+      <div className="absolute bottom-[11%] left-[12%] right-[12%] h-[8%] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.06),transparent_68%)] opacity-55 blur-[4px]" />
       <RoomScene variant={room.presentation.variant} />
       <RoomDoor side="top" />
       {(room.gridArea === "ceo" || room.gridArea === "news" || room.gridArea === "aiLab") ? <RoomDoor side="right" className="opacity-80" /> : null}
@@ -329,10 +337,10 @@ export const OfficeRoom = memo(function OfficeRoom({
 
         <div className="mt-2 flex items-center justify-between gap-2 text-[0.64rem] uppercase tracking-[0.18em] text-studio-mist/72">
           <span className="truncate">{room.activityState}</span>
-          <span className="shrink-0">{room.activeEmployeeIds.length} online</span>
+          <span className="shrink-0">{room.activeEmployeeIds.length} employees</span>
         </div>
 
-        <div className="mt-3 flex min-h-0 flex-1 flex-col rounded-[1.2rem] border border-white/7 bg-black/[0.2] p-2.5 backdrop-blur-sm">
+        <div className="mt-3 flex min-h-0 flex-1 flex-col rounded-[1.2rem] border border-white/7 bg-black/[0.16] p-2.5 backdrop-blur-sm">
           <div className={`grid min-h-0 flex-1 gap-2 ${wideRoom ? "grid-cols-2 grid-rows-2" : "grid-cols-2"}`}>
             {visible.map((workstation) => {
               const employee = workstation.assignedEmployeeId
@@ -357,7 +365,7 @@ export const OfficeRoom = memo(function OfficeRoom({
           </div>
 
           <div className="mt-2 flex items-center justify-between gap-2 text-[0.64rem] uppercase tracking-[0.16em] text-studio-mist/72">
-            <span className="truncate">{selected ? "Inspector synced" : "Tap room, desk, or employee"}</span>
+            <span className="truncate">{selected ? "Inspector synced" : room.shortLabel}</span>
             {hiddenCount > 0 ? (
               <span className="shrink-0 rounded-full border border-white/8 bg-white/[0.04] px-2 py-1 text-[0.65rem] text-white/85">
                 +{hiddenCount} agents
