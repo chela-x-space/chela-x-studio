@@ -230,7 +230,7 @@ export function OfficeMap({
           onSelectWorkflow={onSelectWorkflow}
         />
 
-        <div className="office-building relative z-10 grid h-full min-h-0 content-center grid-cols-[1fr_1fr_0.24fr_1.06fr_1.06fr_0.24fr_1fr_1fr] grid-rows-[var(--floor-row-top)_var(--floor-row-mid)_var(--floor-row-mid)_var(--floor-row-low)_var(--floor-row-bottom)] gap-[var(--room-gap)] [grid-template-areas:'ceo_ceo_voida_strategy_strategy_voidb_news_news''ceo_ceo_voida_core_core_voidb_aiLab_aiLab''image_image_voida_core_core_voidb_video_video''content_content_voida_core_core_voidb_data_data''audit_audit_voida_revenue_revenue_voidb_data_data']">
+        <div className="office-building relative z-10 grid h-full min-h-0 grid-cols-[1fr_1fr_0.24fr_1.06fr_1.06fr_0.24fr_1fr_1fr] grid-rows-[1fr_1fr_1fr_1fr_1.06fr] gap-[var(--room-gap)] [grid-template-areas:'ceo_ceo_voida_strategy_strategy_voidb_news_news''ceo_ceo_voida_core_core_voidb_aiLab_aiLab''image_image_voida_core_core_voidb_video_video''content_content_voida_core_core_voidb_data_data''audit_audit_voida_revenue_revenue_voidb_data_data']">
           <AICoreRoom
             core={core}
             selected={coreSelected}
