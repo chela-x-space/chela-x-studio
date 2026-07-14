@@ -34,22 +34,6 @@ This sprint remains frontend-only.
 - Audit & Compliance: watchfulness, alert surfaces, security tone.
 - Revenue Center: operational graphs and conversion focus.
 
-## Room Proportion Baseline
-
-- Room proportions must be controlled by explicit size categories rather than free stretching.
-- Standard rooms should stay within a believable office footprint and should not become taller than wide.
-- Wide rooms should read as horizontal suites.
-- Data Center may use a utility proportion, but it still must not become a vertical tower.
-- CHELA-X Core remains the only large central room and should stay visually dominant without forcing neighboring rooms to stretch.
-
-## Workstation Overflow Rules
-
-- Workstation visibility is capped per room.
-- Overflow is summarized as `+N agents`.
-- Employee names remain one line on the map.
-- Roles and extended text stay in the Inspector.
-- Desk content must not change the outer room height.
-
 ## Lighting
 
 - Warm accent light is used sparingly for executive and mission-critical emphasis.
