@@ -35,14 +35,26 @@ function Accessory({
 }) {
   switch (variant) {
     case "executive":
-      return <path d="M24 29h8l-4 4Z" fill={accent} opacity="0.95" />;
+      return (
+        <>
+          <path d="M17 14h14" stroke={accent} strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
+          <path d="M24 29h8l-4 4Z" fill={accent} opacity="0.95" />
+          <circle cx="31" cy="30.5" r="1.4" fill="#dbeafe" opacity="0.9" />
+        </>
+      );
     case "strategy":
-      return <path d="M15 30h8l2-4 2 4h8l-5 2-1 5-4-3-4 3-1-5Z" fill={accent} opacity="0.92" />;
+      return (
+        <>
+          <path d="M15 30h8l2-4 2 4h8l-5 2-1 5-4-3-4 3-1-5Z" fill={accent} opacity="0.92" />
+          <path d="M16 16h16" stroke={accent} strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="1.6 3" />
+        </>
+      );
     case "news":
       return (
         <>
           <rect x="14" y="28" width="20" height="8" rx="4" fill={accent} opacity="0.92" />
           <circle cx="18" cy="32" r="1.2" fill="#04111d" />
+          <path d="M14.5 18.5c2.5-4.2 6.5-6.4 11.8-6.4" stroke={accent} strokeWidth="1.5" strokeLinecap="round" opacity="0.65" />
         </>
       );
     case "ai-lab":
@@ -51,14 +63,31 @@ function Accessory({
           <circle cx="18" cy="18" r="2.2" fill={accent} opacity="0.88" />
           <circle cx="30" cy="18" r="2.2" fill={accent} opacity="0.88" />
           <path d="M18 18h12" stroke={accent} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M24 29v8" stroke={accent} strokeWidth="1.4" strokeLinecap="round" opacity="0.72" />
         </>
       );
     case "image":
-      return <rect x="15" y="28" width="18" height="6" rx="3" fill={accent} opacity="0.92" />;
+      return (
+        <>
+          <rect x="15" y="28" width="18" height="6" rx="3" fill={accent} opacity="0.92" />
+          <path d="M31.5 16.5 34 13" stroke={accent} strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      );
     case "video":
-      return <path d="M17 27.5 31 32l-14 4.5Z" fill={accent} opacity="0.92" />;
+      return (
+        <>
+          <path d="M17 27.5 31 32l-14 4.5Z" fill={accent} opacity="0.92" />
+          <rect x="30" y="14" width="6" height="4" rx="1.2" fill={accent} opacity="0.75" />
+        </>
+      );
     case "content":
-      return <path d="M18 27h12l-2 7H20Z" fill={accent} opacity="0.92" />;
+      return (
+        <>
+          <path d="M18 27h12l-2 7H20Z" fill={accent} opacity="0.92" />
+          <path d="M30.5 16.5h4" stroke={accent} strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M30.5 19.5h4" stroke={accent} strokeWidth="1.5" strokeLinecap="round" />
+        </>
+      );
     case "data":
       return (
         <>
@@ -128,6 +157,7 @@ export const DigitalEmployee = memo(function DigitalEmployee({
       />
 
       <rect x="10" y="10" width="28" height="24" rx="10" fill="#102133" stroke={selected ? accent : "#38526f"} strokeWidth="1.6" />
+      <rect x="13.2" y="12.6" width="21.6" height="3" rx="1.5" fill={accent} fillOpacity="0.16" />
       <rect x="14" y="14" width="20" height="12" rx="5.5" fill="#07131f" stroke={accent} strokeOpacity="0.45" />
       <rect x="20.5" y="34" width="7" height="4" rx="2" fill="#1d3148" />
       <path d="M18 39h12" stroke="#1d3148" strokeWidth="3" strokeLinecap="round" />
