@@ -6,6 +6,7 @@ Current status:
 
 - S0.4 enterprise headquarters redesign committed
 - S0.5 enterprise digital twin foundation implemented in the frontend
+- S1 living enterprise headquarters visual upgrade implemented in the frontend
 - mock data only
 - Kernel disconnected
 
@@ -23,6 +24,7 @@ Primary docs:
 
 - [docs/VISUAL-BASELINE.md](/home/chela-x/chela-x-studio/docs/VISUAL-BASELINE.md:1)
 - [docs/DIGITAL-TWIN.md](/home/chela-x/chela-x-studio/docs/DIGITAL-TWIN.md:1)
+- [docs/S1-LIVING-HQ.md](/home/chela-x/chela-x-studio/docs/S1-LIVING-HQ.md:1)
 
 Out of scope in the current repository state:
 

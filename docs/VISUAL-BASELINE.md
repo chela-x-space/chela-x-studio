@@ -6,6 +6,7 @@
 - Rooms are treated as architectural spaces with walls, doors, floor texture, localized lighting, and shadows.
 - The visible layer answers only `who`, `where`, and `status`; all operational detail belongs in the Inspector and lower panels.
 - Every visible object should map to a stable entity in the digital twin model.
+- S1 pushes the map toward a living mission-control headquarters with ambient motion rather than dashboard cards.
 
 ## Desktop Shell Grid
 
@@ -78,12 +79,14 @@
 - Routes should not cut across room titles, desk labels, or employee mascots.
 - Primary routes remain visible at idle; secondary routes stay subdued until context selection makes them relevant.
 - Motion language uses pulses, traveling highlights, and priority color to communicate flow instead of labels.
+- S1 routes visually enter rooms through doors and extend closer to workstation positions so the building feels inhabited.
 
 ## Visual Language
 
 - Premium enterprise tone comes from layered glass, warm overhead lighting, cool operational glow, floor reflections, and restrained gradients.
 - No two departments should read as identical; identity comes from furniture silhouettes, wall treatments, palette, and accessory lighting.
 - Room selection, workflow selection, and employee selection each need distinct but related glow behavior.
+- Ambient micro-motion should stay subtle and GPU-friendly: screen shimmer, reactor pulse, packet travel, alert blink.
 
 ## Overflow Prevention Rules
 
@@ -106,6 +109,7 @@
 
 ## Deferred Features
 
+- true zoom hierarchy transitions
 - Zoom and pan interactions
 - Dense multi-lane workflow simulation
 - Runtime-backed enterprise telemetry
