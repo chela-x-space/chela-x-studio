@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { routeColor } from "@/components/studio-icon";
-import type { AnchorSide, WorkflowLink } from "@/types/studio";
+import type { AnchorSide, Workflow, WorkflowRoute } from "@/types/studio";
 
 interface RectMetric {
   left: number;
@@ -120,56 +120,63 @@ function legPoints(point: { x: number; y: number }, side: AnchorSide, hub: RectM
 }
 
 export function WorkflowOverlay({
-  links,
+  workflows,
+  routes,
   roomMetrics,
   coreMetric,
   surface,
-  selectedRoomId,
+  activeWorkflowIds,
+  dimmedWorkflowIds,
+  onSelectWorkflow,
 }: {
-  links: WorkflowLink[];
+  workflows: Workflow[];
+  routes: WorkflowRoute[];
   roomMetrics: Record<string, RectMetric>;
   coreMetric: RectMetric | null;
   surface: SurfaceMetric;
-  selectedRoomId: string | null;
+  activeWorkflowIds: string[];
+  dimmedWorkflowIds: string[];
+  onSelectWorkflow: (workflowId: string) => void;
 }) {
   return (
-    <svg className="pointer-events-none absolute inset-0 z-0 h-full w-full" aria-hidden="true">
-      {links.map((link) => {
-        const fromRect = roomMetrics[link.from];
-        const toRect = roomMetrics[link.to];
+    <svg className="absolute inset-0 z-0 h-full w-full" aria-hidden="true">
+      {routes.map((route) => {
+        const workflow = workflows.find((item) => item.id === route.workflowId);
+        const fromRect = roomMetrics[route.fromRoomId];
+        const toRect = roomMetrics[route.toRoomId];
 
-        if (!fromRect || !toRect || !coreMetric || surface.width === 0 || surface.height === 0) {
+        if (!workflow || !fromRect || !toRect || !coreMetric || surface.width === 0 || surface.height === 0) {
           return null;
         }
 
-        const selected = selectedRoomId !== null && (link.from === selectedRoomId || link.to === selectedRoomId);
+        const active = activeWorkflowIds.includes(workflow.id);
+        const dimmed = dimmedWorkflowIds.includes(workflow.id) && !active;
 
-        if (link.visibility === "secondary" && !selected) {
+        if (route.defaultVisibility === "secondary" && !active) {
           return null;
         }
 
-        const start = anchorPoint(fromRect, link.fromSide);
-        const end = anchorPoint(toRect, link.toSide);
-        const startPort = portPoint(start, link.fromSide);
-        const endPort = portPoint(end, link.toSide);
+        const start = anchorPoint(fromRect, route.fromSide);
+        const end = anchorPoint(toRect, route.toSide);
+        const startPort = portPoint(start, route.fromSide);
+        const endPort = portPoint(end, route.toSide);
         const sourceHubSide = hubSide(fromRect, coreMetric);
         const targetHubSide = hubSide(toRect, coreMetric);
         const hubCenter = centerPoint(coreMetric);
         const sourceLeg = legPoints(startPort, sourceHubSide, coreMetric);
         const targetLeg = legPoints(endPort, targetHubSide, coreMetric).reverse();
         const path = linePath([start, startPort, ...sourceLeg, hubCenter, ...targetLeg, endPort, end]);
-        const color = routeColor(link.category);
-        const muted = !selected;
-        const widthBoost = link.state === "critical" ? 0.8 : link.state === "elevated" ? 0.35 : 0;
+        const color = routeColor(route.colorToken);
+        const widthBoost = workflow.state === "critical" ? 0.8 : workflow.state === "elevated" ? 0.35 : 0;
 
         return (
-          <g key={link.id}>
+          <g key={route.id}>
             <path
               d={path}
               fill="none"
               stroke={color}
-              strokeOpacity={muted ? 0.1 : 0.26}
-              strokeWidth={(muted ? 2 : 3.6) + widthBoost}
+              strokeOpacity={dimmed ? 0.08 : active ? 0.28 : 0.14}
+              strokeWidth={(active ? 3.6 : 2) + widthBoost}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -177,27 +184,27 @@ export function WorkflowOverlay({
               d={path}
               fill="none"
               stroke={color}
-              strokeOpacity={muted ? 0.2 : 0.78}
-              strokeWidth={(muted ? 1.1 : 2.1) + widthBoost * 0.45}
+              strokeOpacity={dimmed ? 0.12 : active ? 0.8 : 0.32}
+              strokeWidth={(active ? 2.1 : 1.1) + widthBoost * 0.45}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeDasharray={link.state === "critical" ? "7 10" : "9 13"}
+              strokeDasharray={workflow.state === "critical" ? "7 10" : "9 13"}
               animate={{ strokeDashoffset: [0, -56] }}
-              transition={{ duration: selected ? 2.8 : 4.8, ease: "linear", repeat: Infinity }}
+              transition={{ duration: active ? 2.8 : 4.8, ease: "linear", repeat: Infinity }}
             />
-            <motion.path
-              d={path}
-              fill="none"
-              stroke="#ffffff"
-              strokeOpacity={selected ? 0.22 : 0}
-              strokeWidth="1.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              animate={{ pathLength: [0.04, 1, 0.04], opacity: selected ? [0.12, 0.28, 0.12] : 0 }}
-              transition={{ duration: 2.6, ease: "easeInOut", repeat: Infinity }}
-            />
-            {selected ? (
+            {active ? (
               <>
+                <motion.path
+                  d={path}
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeOpacity={0.22}
+                  strokeWidth="1.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  animate={{ pathLength: [0.04, 1, 0.04], opacity: [0.12, 0.28, 0.12] }}
+                  transition={{ duration: 2.6, ease: "easeInOut", repeat: Infinity }}
+                />
                 <circle r="3.2" fill={color} opacity="0.9">
                   <animateMotion dur="4s" repeatCount="indefinite" path={path} />
                 </circle>
@@ -206,6 +213,16 @@ export function WorkflowOverlay({
                 </circle>
               </>
             ) : null}
+            <path
+              d={path}
+              fill="none"
+              stroke="transparent"
+              strokeWidth="14"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="cursor-pointer"
+              onClick={() => onSelectWorkflow(workflow.id)}
+            />
           </g>
         );
       })}

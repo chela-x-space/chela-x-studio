@@ -3,38 +3,29 @@
 import { memo, useMemo } from "react";
 import { motion } from "framer-motion";
 import { AgentDesk } from "@/components/agent-desk";
-import type { DepartmentVariant, Desk, Room } from "@/types/studio";
+import type { DigitalEmployee, Room, Workstation } from "@/types/studio";
 
-const roomVariantMap: Record<Room["id"], DepartmentVariant> = {
-  "ceo-office": "executive",
-  "strategy-room": "strategy",
-  "news-room": "news",
-  "ai-lab": "ai-lab",
-  "image-studio": "image",
-  "video-studio": "video",
-  "content-studio": "content",
-  "data-center": "data",
-  "audit-compliance": "audit",
-  "revenue-center": "revenue",
-};
+function visibleWorkstations(
+  workstations: Workstation[],
+  selectedWorkstationId: string | null,
+  limit: number,
+) {
+  const initial = workstations.slice(0, limit);
 
-function visibleDesks(desks: Desk[], selectedDeskId: string | null, limit: number) {
-  const initial = desks.slice(0, limit);
-
-  if (!selectedDeskId || initial.some((desk) => desk.id === selectedDeskId)) {
+  if (!selectedWorkstationId || initial.some((workstation) => workstation.id === selectedWorkstationId)) {
     return initial;
   }
 
-  const selectedDesk = desks.find((desk) => desk.id === selectedDeskId);
+  const selectedWorkstation = workstations.find((workstation) => workstation.id === selectedWorkstationId);
 
-  if (!selectedDesk || initial.length === 0) {
+  if (!selectedWorkstation || initial.length === 0) {
     return initial;
   }
 
-  return [...initial.slice(0, limit - 1), selectedDesk];
+  return [...initial.slice(0, limit - 1), selectedWorkstation];
 }
 
-function RoomScene({ variant }: { variant: DepartmentVariant }) {
+function RoomScene({ variant }: { variant: Room["presentation"]["variant"] }) {
   const commonWall =
     "absolute rounded-[1rem] border border-white/8 bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.01))]";
 
@@ -135,24 +126,38 @@ function RoomScene({ variant }: { variant: DepartmentVariant }) {
 
 export const OfficeRoom = memo(function OfficeRoom({
   room,
+  workstations,
+  employeesById,
   selected,
-  selectedDeskId,
+  related,
+  selectedWorkstationId,
+  selectedEmployeeId,
+  relatedEmployeeIds,
   onSelectRoom,
-  onSelectDesk,
+  onSelectWorkstation,
+  onSelectEmployee,
   registerRef,
 }: {
   room: Room;
+  workstations: Workstation[];
+  employeesById: Map<string, DigitalEmployee>;
   selected: boolean;
-  selectedDeskId: string | null;
+  related: boolean;
+  selectedWorkstationId: string | null;
+  selectedEmployeeId: string | null;
+  relatedEmployeeIds: string[];
   onSelectRoom: (roomId: string) => void;
-  onSelectDesk: (roomId: string, deskId: string) => void;
+  onSelectWorkstation: (workstationId: string) => void;
+  onSelectEmployee: (employeeId: string) => void;
   registerRef: (roomId: string, node: HTMLDivElement | null) => void;
 }) {
   const wideRoom = room.gridArea === "audit" || room.gridArea === "revenue";
   const limit = wideRoom ? 4 : 2;
-  const desks = useMemo(() => visibleDesks(room.desks, selectedDeskId, limit), [room.desks, selectedDeskId, limit]);
-  const hiddenCount = Math.max(room.desks.length - desks.length, 0);
-  const variant = roomVariantMap[room.id];
+  const visible = useMemo(
+    () => visibleWorkstations(workstations, selectedWorkstationId, limit),
+    [workstations, selectedWorkstationId, limit],
+  );
+  const hiddenCount = Math.max(workstations.length - visible.length, 0);
 
   return (
     <motion.section
@@ -168,19 +173,21 @@ export const OfficeRoom = memo(function OfficeRoom({
         }
       }}
       whileHover={{ scale: 1.006 }}
-      className={`office-room relative flex min-h-0 min-w-0 cursor-pointer flex-col overflow-hidden rounded-[var(--room-radius)] border ${room.wallTint} bg-[rgba(5,13,22,0.6)] p-[var(--room-pad)] transition focus-within:ring-2 focus-within:ring-cyan-300/60 ${
+      className={`office-room relative flex min-h-0 min-w-0 cursor-pointer flex-col overflow-hidden rounded-[var(--room-radius)] border ${room.presentation.wallTint} bg-[rgba(5,13,22,0.6)] p-[var(--room-pad)] transition focus-within:ring-2 focus-within:ring-cyan-300/60 ${
         selected
           ? "ring-1 ring-cyan-300/55 shadow-[0_0_0_1px_rgba(103,232,249,0.18),0_0_38px_rgba(34,211,238,0.16)]"
-          : ""
+          : related
+            ? "ring-1 ring-cyan-300/18 shadow-[0_0_24px_rgba(34,211,238,0.08)]"
+            : ""
       }`}
       style={{ gridArea: room.gridArea }}
     >
-      <div className={`absolute inset-0 rounded-[var(--room-radius)] bg-gradient-to-br ${room.glow}`} />
-      <div className={`absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] bg-gradient-to-br ${room.floorTint}`} />
+      <div className={`absolute inset-0 rounded-[var(--room-radius)] bg-gradient-to-br ${room.presentation.glow}`} />
+      <div className={`absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] bg-gradient-to-br ${room.presentation.floorTint}`} />
       <div className="absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] border border-white/6 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_34%)]" />
       <div className="absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] bg-[linear-gradient(135deg,rgba(255,255,255,0.015)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.015)_50%,rgba(255,255,255,0.015)_75%,transparent_75%,transparent)] bg-[length:22px_22px] opacity-40" />
       <div className="absolute inset-[var(--room-inner-pad)] rounded-[calc(var(--room-radius)-0.35rem)] shadow-[inset_0_18px_38px_rgba(255,255,255,0.03),inset_0_-34px_40px_rgba(2,6,23,0.44)]" />
-      <RoomScene variant={variant} />
+      <RoomScene variant={room.presentation.variant} />
       <div className="absolute left-1/2 top-[calc(var(--room-inner-pad)-1px)] h-2.5 w-12 -translate-x-1/2 rounded-b-full border-x border-b border-white/10 bg-white/6" />
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
@@ -205,24 +212,35 @@ export const OfficeRoom = memo(function OfficeRoom({
 
         <div className="mt-2 flex items-center justify-between gap-2 text-[0.64rem] uppercase tracking-[0.18em] text-studio-mist/72">
           <span className="truncate">{room.activityState}</span>
-          <span className="shrink-0">{room.activeAgents} online</span>
+          <span className="shrink-0">{room.activeEmployeeIds.length} online</span>
         </div>
 
         <div className="mt-3 flex min-h-0 flex-1 flex-col rounded-[1.2rem] border border-white/7 bg-black/[0.2] p-2.5 backdrop-blur-sm">
           <div className={`grid min-h-0 flex-1 gap-2 ${wideRoom ? "grid-cols-2 grid-rows-2" : "grid-cols-2"}`}>
-            {desks.map((desk) => (
-              <AgentDesk
-                key={desk.id}
-                desk={desk}
-                variant={variant}
-                selected={selectedDeskId === desk.id}
-                onSelect={(deskId) => onSelectDesk(room.id, deskId)}
-              />
-            ))}
+            {visible.map((workstation) => {
+              const employee = workstation.assignedEmployeeId
+                ? employeesById.get(workstation.assignedEmployeeId) ?? null
+                : null;
+              return (
+                <AgentDesk
+                  key={workstation.id}
+                  workstation={workstation}
+                  employee={employee}
+                  variant={room.presentation.variant}
+                  selected={
+                    selectedWorkstationId === workstation.id ||
+                    (selectedEmployeeId !== null && employee?.id === selectedEmployeeId)
+                  }
+                  related={employee ? relatedEmployeeIds.includes(employee.id) : related}
+                  onSelectWorkstation={onSelectWorkstation}
+                  onSelectEmployee={onSelectEmployee}
+                />
+              );
+            })}
           </div>
 
           <div className="mt-2 flex items-center justify-between gap-2 text-[0.64rem] uppercase tracking-[0.16em] text-studio-mist/72">
-            <span className="truncate">{selected ? "Inspector synced" : "Tap room or employee"}</span>
+            <span className="truncate">{selected ? "Inspector synced" : "Tap room, desk, or employee"}</span>
             {hiddenCount > 0 ? (
               <span className="shrink-0 rounded-full border border-white/8 bg-white/[0.04] px-2 py-1 text-[0.65rem] text-white/85">
                 +{hiddenCount} agents

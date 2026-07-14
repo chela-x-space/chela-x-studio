@@ -2,17 +2,50 @@
 
 import { memo } from "react";
 import { motion } from "framer-motion";
+import type { EnterpriseCore } from "@/types/studio";
+
+function coreGlow(core: EnterpriseCore) {
+  switch (core.lifecycle) {
+    case "offline":
+      return "shadow-[0_0_22px_rgba(71,85,105,0.2)]";
+    case "degraded":
+      return "shadow-[0_0_26px_rgba(251,113,133,0.16)]";
+    case "warning":
+      return "shadow-[0_0_28px_rgba(251,191,36,0.18)]";
+    case "busy":
+      return "shadow-[0_0_32px_rgba(34,211,238,0.2)]";
+    case "online":
+      return "shadow-[0_0_24px_rgba(74,222,128,0.15)]";
+  }
+}
 
 export const AICoreRoom = memo(function AICoreRoom({
+  core,
+  selected,
   registerRef,
+  onSelect,
 }: {
+  core: EnterpriseCore;
+  selected: boolean;
   registerRef: (node: HTMLDivElement | null) => void;
+  onSelect: () => void;
 }) {
   return (
     <motion.section
       ref={registerRef}
       layout
-      className="ai-core-room relative min-h-0 min-w-0 overflow-hidden rounded-[calc(var(--room-radius)+0.2rem)] border border-cyan-300/18"
+      role="button"
+      tabIndex={0}
+      onClick={onSelect}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect();
+        }
+      }}
+      className={`ai-core-room relative min-h-0 min-w-0 cursor-pointer overflow-hidden rounded-[calc(var(--room-radius)+0.2rem)] border border-cyan-300/18 ${coreGlow(core)} ${
+        selected ? "ring-1 ring-cyan-300/55 shadow-[0_0_0_1px_rgba(103,232,249,0.18),0_0_42px_rgba(34,211,238,0.24)]" : ""
+      }`}
       style={{ gridArea: "core" }}
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_16%,rgba(153,246,228,0.22),transparent_26%),radial-gradient(circle_at_50%_55%,rgba(34,211,238,0.12),transparent_48%),linear-gradient(180deg,rgba(9,19,31,0.96),rgba(3,10,18,0.98))]" />
@@ -32,22 +65,22 @@ export const AICoreRoom = memo(function AICoreRoom({
       <div className="relative z-10 flex h-full flex-col justify-between p-[clamp(0.9rem,0.95vw,1.1rem)]">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-[0.62rem] uppercase tracking-[0.34em] text-cyan-100/62">Central Room</div>
-            <div className="mt-2 font-display text-[clamp(1rem,1vw,1.28rem)] text-white">CHELA-X Core</div>
+            <div className="text-[0.62rem] uppercase tracking-[0.34em] text-cyan-100/62">Central Entity</div>
+            <div className="mt-2 font-display text-[clamp(1rem,1vw,1.28rem)] text-white">{core.name}</div>
             <div className="mt-1 text-[0.72rem] uppercase tracking-[0.22em] text-studio-mist/82">
-              Enterprise AI Core
+              Simulated Enterprise AI Core
             </div>
           </div>
           <div className="rounded-full border border-emerald-300/18 bg-emerald-300/10 px-3 py-1 text-[0.68rem] uppercase tracking-[0.2em] text-emerald-100">
-            online
+            {core.lifecycle}
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-[0.68rem] uppercase tracking-[0.18em] text-studio-mist/80">
-          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">Decision Bus</div>
-          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">Workflow Spine</div>
-          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">Signal Routing</div>
-          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">Command Memory</div>
+          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">Load {core.load}</div>
+          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">Queue {core.queueDepth}</div>
+          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">{core.eventThroughput}</div>
+          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">{core.decisionTraffic}</div>
         </div>
       </div>
     </motion.section>

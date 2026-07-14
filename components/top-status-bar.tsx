@@ -1,4 +1,5 @@
 import { StudioIcon } from "@/components/studio-icon";
+import type { EnterpriseCore, EnterpriseOverview } from "@/types/studio";
 
 function Kpi({
   label,
@@ -21,16 +22,28 @@ function Kpi({
   );
 }
 
-export function TopStatusBar({ currentTime }: { currentTime: string }) {
+export function TopStatusBar({
+  currentTime,
+  overview,
+  core,
+}: {
+  currentTime: string;
+  overview: EnterpriseOverview;
+  core: EnterpriseCore;
+}) {
   return (
     <header className="studio-panel flex h-full min-w-0 items-center gap-4 rounded-[var(--panel-radius)] px-4 py-3 xl:px-5">
       <div className="grid min-w-0 flex-1 grid-cols-3 gap-2 lg:grid-cols-6">
-        <Kpi label="Enterprise Health" value="97%" tone="text-emerald-300" />
-        <Kpi label="System Load" value="64%" tone="text-cyan-100" />
-        <Kpi label="Active Agents" value="26" tone="text-white" />
-        <Kpi label="Running Workflows" value="10" tone="text-white" />
-        <Kpi label="Decisions Pending" value="3" tone="text-violet-200" />
-        <Kpi label="Revenue Today" value="$182K" tone="text-emerald-300" />
+        <Kpi label="Enterprise Health" value={overview.enterpriseHealth} tone="text-emerald-300" />
+        <Kpi label="System Load" value={overview.systemLoad} tone="text-cyan-100" />
+        <Kpi label="Active Employees" value={String(overview.activeEmployees)} tone="text-white" />
+        <Kpi label="Running Workflows" value={String(overview.runningWorkflows)} tone="text-white" />
+        <Kpi label="Decisions Pending" value={String(overview.decisionsPending)} tone="text-violet-200" />
+        <Kpi label="Revenue Today" value={overview.revenueToday} tone="text-emerald-300" />
+      </div>
+
+      <div className="shrink-0 rounded-full border border-amber-300/12 bg-amber-300/[0.06] px-3 py-1.5 text-[0.62rem] uppercase tracking-[0.18em] text-amber-100/78">
+        {overview.disclosureLabel}
       </div>
 
       <div className="hidden shrink-0 items-center gap-3 xl:flex">
@@ -56,8 +69,8 @@ export function TopStatusBar({ currentTime }: { currentTime: string }) {
             CX
           </span>
           <span className="text-left">
-            <span className="block text-xs uppercase tracking-[0.24em] text-studio-mist/60">Commander</span>
-            <span className="block text-sm text-white">CHELA-X</span>
+            <span className="block text-xs uppercase tracking-[0.24em] text-studio-mist/60">Core</span>
+            <span className="block text-sm text-white">{core.lifecycle}</span>
           </span>
         </button>
       </div>

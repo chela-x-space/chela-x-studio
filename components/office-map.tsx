@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AICoreRoom } from "@/components/ai-core-room";
 import { OfficeRoom } from "@/components/office-room";
 import { WorkflowOverlay } from "@/components/workflow-overlay";
-import type { Room, WorkflowLink } from "@/types/studio";
+import type { DigitalEmployee, EnterpriseCore, Room, Workflow, WorkflowRoute, Workstation } from "@/types/studio";
 
 interface RectMetric {
   left: number;
@@ -19,19 +19,45 @@ interface SurfaceMetric {
 }
 
 export function OfficeMap({
+  core,
   rooms,
-  links,
-  selectedRoomId,
-  selectedDeskId,
+  workflows,
+  routes,
+  workstationsByRoom,
+  employeesById,
+  selectedRoomIds,
+  relatedRoomIds,
+  selectedWorkstationId,
+  selectedEmployeeId,
+  relatedEmployeeIds,
+  activeWorkflowIds,
+  dimmedWorkflowIds,
+  coreSelected,
   onSelectRoom,
-  onSelectDesk,
+  onSelectWorkstation,
+  onSelectEmployee,
+  onSelectWorkflow,
+  onSelectCore,
 }: {
+  core: EnterpriseCore;
   rooms: Room[];
-  links: WorkflowLink[];
-  selectedRoomId: string | null;
-  selectedDeskId: string | null;
+  workflows: Workflow[];
+  routes: WorkflowRoute[];
+  workstationsByRoom: Map<string, Workstation[]>;
+  employeesById: Map<string, DigitalEmployee>;
+  selectedRoomIds: string[];
+  relatedRoomIds: string[];
+  selectedWorkstationId: string | null;
+  selectedEmployeeId: string | null;
+  relatedEmployeeIds: string[];
+  activeWorkflowIds: string[];
+  dimmedWorkflowIds: string[];
+  coreSelected: boolean;
   onSelectRoom: (roomId: string) => void;
-  onSelectDesk: (roomId: string, deskId: string) => void;
+  onSelectWorkstation: (workstationId: string) => void;
+  onSelectEmployee: (employeeId: string) => void;
+  onSelectWorkflow: (workflowId: string) => void;
+  onSelectCore: () => void;
 }) {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const roomRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -54,10 +80,9 @@ export function OfficeMap({
         width: containerRect.width,
         height: containerRect.height,
       });
-      const coreNode = coreRef.current;
 
-      if (coreNode) {
-        const rect = coreNode.getBoundingClientRect();
+      if (coreRef.current) {
+        const rect = coreRef.current.getBoundingClientRect();
         setCoreMetric({
           left: rect.left - containerRect.left,
           top: rect.top - containerRect.top,
@@ -90,6 +115,7 @@ export function OfficeMap({
     if (coreRef.current) {
       observer.observe(coreRef.current);
     }
+
     rooms.forEach((room) => {
       const node = roomRefs.current[room.id];
       if (node) {
@@ -105,9 +131,13 @@ export function OfficeMap({
     };
   }, [rooms]);
 
-  const selectedRoom = useMemo(
-    () => rooms.find((room) => room.id === selectedRoomId) ?? null,
-    [rooms, selectedRoomId],
+  const selectedRoomLabel = useMemo(
+    () =>
+      selectedRoomIds
+        .map((roomId) => rooms.find((room) => room.id === roomId)?.name)
+        .filter(Boolean)
+        .join(" · "),
+    [rooms, selectedRoomIds],
   );
 
   return (
@@ -123,8 +153,8 @@ export function OfficeMap({
         </div>
         <div className="shrink-0 rounded-2xl border border-white/8 bg-white/[0.04] px-3 py-2 text-right text-[11px]">
           <div className="uppercase tracking-[0.24em] text-studio-mist/60">Selected</div>
-          <div className="mt-1 max-w-[18ch] truncate text-white" title={selectedRoom?.name ?? "None"}>
-            {selectedRoom?.name ?? "None"}
+          <div className="mt-1 max-w-[18ch] truncate text-white" title={selectedRoomLabel || core.name}>
+            {selectedRoomLabel || core.name}
           </div>
         </div>
       </div>
@@ -141,27 +171,40 @@ export function OfficeMap({
         <div className="office-corridor-horizontal absolute bottom-[18%] left-[10%] right-[10%] h-[calc(var(--room-gap)*1.3)] rounded-full opacity-60" />
 
         <WorkflowOverlay
-          links={links}
+          workflows={workflows}
+          routes={routes}
           roomMetrics={roomMetrics}
           coreMetric={coreMetric}
           surface={surface}
-          selectedRoomId={selectedRoomId}
+          activeWorkflowIds={activeWorkflowIds}
+          dimmedWorkflowIds={dimmedWorkflowIds}
+          onSelectWorkflow={onSelectWorkflow}
         />
 
         <div className="office-building relative z-10 grid h-full min-h-0 grid-cols-[1.02fr_0.18fr_1.05fr_0.18fr_1.02fr] grid-rows-[1fr_1fr_1fr_1fr_1.08fr] gap-[var(--room-gap)] [grid-template-areas:'ceo_spine_strategy_bridge_news''ceo_spine_core_bridge_aiLab''image_spine_core_bridge_video''content_spine_core_bridge_data''audit_audit_south_revenue_revenue']">
           <AICoreRoom
+            core={core}
+            selected={coreSelected}
             registerRef={(node) => {
               coreRef.current = node;
             }}
+            onSelect={onSelectCore}
           />
+
           {rooms.map((room) => (
             <OfficeRoom
               key={room.id}
               room={room}
-              selected={room.id === selectedRoomId}
-              selectedDeskId={room.id === selectedRoomId ? selectedDeskId : null}
+              workstations={workstationsByRoom.get(room.id) ?? []}
+              employeesById={employeesById}
+              selected={selectedRoomIds.includes(room.id)}
+              related={!selectedRoomIds.includes(room.id) && relatedRoomIds.includes(room.id)}
+              selectedWorkstationId={selectedWorkstationId}
+              selectedEmployeeId={selectedEmployeeId}
+              relatedEmployeeIds={relatedEmployeeIds}
               onSelectRoom={onSelectRoom}
-              onSelectDesk={onSelectDesk}
+              onSelectWorkstation={onSelectWorkstation}
+              onSelectEmployee={onSelectEmployee}
               registerRef={(roomId, node) => {
                 roomRefs.current[roomId] = node;
               }}

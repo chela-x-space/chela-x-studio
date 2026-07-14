@@ -30,86 +30,246 @@ export type RouteCategory =
 
 export type AnchorSide = "top" | "right" | "bottom" | "left";
 
+export type WorkflowState = "stable" | "elevated" | "critical";
+export type WorkflowPriority = "low" | "medium" | "high" | "urgent";
+export type LifecycleState = "online" | "busy" | "warning" | "degraded" | "offline";
+export type AlertLevel = "advisory" | "warning" | "critical";
+export type ActivitySeverity = "info" | "success" | "warning" | "critical";
+export type TaskState = "queued" | "running" | "review" | "blocked" | "complete";
+export type ViewportMode = "desktop" | "compact";
+export type ActiveRightRailTab = "flow" | "activity" | "alerts" | "decisions";
+
+export type SelectedEntityKind =
+  | "department"
+  | "room"
+  | "workstation"
+  | "digital-employee"
+  | "workflow"
+  | "enterprise-core"
+  | "decision"
+  | "alert";
+
+export type EntityKind =
+  | "enterprise"
+  | SelectedEntityKind
+  | "task"
+  | "activity-event";
+
+export interface EntityReference {
+  kind: SelectedEntityKind;
+  id: string;
+}
+
 export interface DeskPosition {
   x: number;
   y: number;
 }
 
-export interface Desk {
+export interface EnterpriseOverview {
+  enterpriseId: string;
+  enterpriseName: string;
+  enterpriseHealth: string;
+  systemLoad: string;
+  activeEmployees: number;
+  runningWorkflows: number;
+  decisionsPending: number;
+  revenueToday: string;
+  disclosureLabel: string;
+}
+
+export interface Enterprise {
   id: string;
-  label: string;
   name: string;
-  title: string;
-  department: string;
-  status: DeskStatus;
-  model: string;
-  currentTask: string;
-  lifecycleState: string;
+  lifecycle: LifecycleState;
   health: string;
-  successRate: number;
-  queueDepth: number;
-  lastDecision: string;
-  delegationTarget: string;
-  performance24h: number[];
-  queue: string[];
-  position: DeskPosition;
+  primaryDepartmentIds: string[];
+  roomIds: string[];
+  workflowIds: string[];
+  activeAlertIds: string[];
+  overview: EnterpriseOverview;
+}
+
+export interface DepartmentPresentation {
+  shortLabel: string;
+  variant: DepartmentVariant;
+  glow: string;
+  floorTint: string;
+  wallTint: string;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  shortName: string;
+  lifecycle: LifecycleState;
+  health: string;
+  roomId: string;
+  employeeIds: string[];
+  workflowIds: string[];
+  mission: string;
+  inspectorSummary: string;
+  presentation: DepartmentPresentation;
 }
 
 export interface Room {
   id: string;
+  departmentId: string;
   name: string;
-  shortLabel: string;
-  gridArea: string;
-  glow: string;
-  floorTint: string;
-  wallTint: string;
-  activityState: string;
+  lifecycle: LifecycleState;
   health: string;
-  statusTone: "healthy" | "warning" | "critical" | "decision";
-  activeAgents: number;
-  activeTasks: number;
+  gridArea: string;
+  shortLabel: string;
+  activityState: string;
+  activeEmployeeIds: string[];
+  workstationIds: string[];
+  activeTaskIds: string[];
   mission: string;
   inspectorSummary: string;
   taskList: string[];
-  desks: Desk[];
+  presentation: DepartmentPresentation;
 }
 
-export interface WorkflowLink {
+export interface Workstation {
   id: string;
+  roomId: string;
+  departmentId: string;
+  name: string;
   label: string;
-  from: string;
-  to: string;
+  lifecycle: LifecycleState;
+  assignedEmployeeId: string | null;
+  statusLight: DigitalEmployeeState;
+  position: DeskPosition;
+}
+
+export interface DigitalEmployee {
+  id: string;
+  displayName: string;
+  shortName: string;
+  jobTitle: string;
+  departmentId: string;
+  roomId: string;
+  workstationId: string;
+  agentCategory: string;
+  lifecycleState: LifecycleState;
+  operationalState: DigitalEmployeeState;
+  health: string;
+  currentTaskId: string | null;
+  queueTaskIds: string[];
+  successRate: number;
+  lastDecisionId: string | null;
+  delegationTargetId: string | null;
+  modelReference: string;
+  performance24h: number[];
+  presentationVariant: DepartmentVariant;
+}
+
+export interface Workflow {
+  id: string;
+  name: string;
   category: RouteCategory;
-  state: "stable" | "elevated" | "critical";
-  visibility: "primary" | "secondary";
+  state: WorkflowState;
+  priority: WorkflowPriority;
+  sourceDepartmentId: string;
+  destinationDepartmentId: string;
+  ownerEmployeeId: string | null;
+  activeTaskIds: string[];
+  relatedEmployeeIds: string[];
+  health: string;
   throughput: string;
+  visibility: "primary" | "secondary";
+}
+
+export interface WorkflowRoute {
+  id: string;
+  workflowId: string;
+  fromRoomId: string;
+  toRoomId: string;
   fromSide: AnchorSide;
   toSide: AnchorSide;
-  waypoints?: Array<{
+  corridorWaypoints: Array<{
     x: number;
     y: number;
   }>;
+  colorToken: RouteCategory;
+  visualPriority: WorkflowPriority;
+  defaultVisibility: "primary" | "secondary";
 }
 
-export interface ActivityItem {
+export interface Task {
   id: string;
-  time: string;
-  headline: string;
-  department: string;
-  tone: "info" | "warning" | "critical" | "success";
+  name: string;
+  summary: string;
+  assignedEmployeeId: string | null;
+  workflowId: string | null;
+  state: TaskState;
+  priority: WorkflowPriority;
 }
 
-export interface AlertItem {
+export interface Decision {
+  id: string;
+  name: string;
+  ownerId: string;
+  status: "Pending" | "Approved" | "Escalated";
+  subjectId: string;
+  subjectKind: Exclude<EntityKind, "enterprise" | "activity-event">;
+  relatedWorkflowId: string | null;
+  departmentId: string;
+}
+
+export interface Alert {
   id: string;
   title: string;
   detail: string;
-  level: "advisory" | "warning" | "critical";
+  level: AlertLevel;
+  sourceEntityId: string;
+  sourceEntityKind: EntityKind;
+  relatedEntityIds: string[];
 }
 
-export interface DecisionItem {
+export interface ActivityEvent {
   id: string;
-  title: string;
-  owner: string;
-  status: "Pending" | "Approved" | "Escalated";
-  department: string;
+  category:
+    | "agent-state"
+    | "workflow-state"
+    | "task-update"
+    | "decision"
+    | "delegation"
+    | "alert"
+    | "core-health";
+  sourceEntityId: string;
+  sourceEntityKind: EntityKind;
+  timestamp: string;
+  severity: ActivitySeverity;
+  message: string;
+  relatedEntityIds: string[];
+}
+
+export interface EnterpriseCore {
+  id: string;
+  name: string;
+  lifecycle: LifecycleState;
+  health: string;
+  load: string;
+  eventThroughput: string;
+  queueDepth: number;
+  activeWorkflowIds: string[];
+  decisionTraffic: string;
+  alertLevel: AlertLevel;
+  lastHeartbeatReference: string;
+  connectedDepartmentIds: string[];
+}
+
+export interface StudioSnapshot {
+  enterprise: Enterprise;
+  enterpriseCore: EnterpriseCore;
+  departments: Department[];
+  rooms: Room[];
+  workstations: Workstation[];
+  digitalEmployees: DigitalEmployee[];
+  workflows: Workflow[];
+  workflowRoutes: WorkflowRoute[];
+  tasks: Task[];
+  decisions: Decision[];
+  alerts: Alert[];
+  activities: ActivityEvent[];
 }
