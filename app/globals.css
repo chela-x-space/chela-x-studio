@@ -147,9 +147,10 @@ textarea {
 
 .office-shell {
   background:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04), transparent 42%),
+    radial-gradient(circle at 50% 58%, rgba(255, 255, 255, 0.03), transparent 48%),
     radial-gradient(circle at 50% 18%, rgba(250, 204, 21, 0.07), transparent 18%),
-    radial-gradient(circle at top, rgba(86, 224, 255, 0.09), transparent 26%),
+    radial-gradient(circle at top, rgba(86, 224, 255, 0.1), transparent 26%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.015) 0%, transparent 38%, rgba(255, 255, 255, 0.012) 100%),
     linear-gradient(180deg, #08111c 0%, #050b14 100%);
 }
 
@@ -175,13 +176,15 @@ textarea {
   background:
     radial-gradient(circle at 18% 14%, rgba(255, 214, 102, 0.07), transparent 18%),
     radial-gradient(circle at 82% 18%, rgba(103, 232, 249, 0.06), transparent 16%),
-    radial-gradient(circle at 50% 84%, rgba(255, 255, 255, 0.03), transparent 28%);
+    radial-gradient(circle at 50% 84%, rgba(255, 255, 255, 0.03), transparent 28%),
+    linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.018) 100%);
   pointer-events: none;
 }
 
 .office-corridor {
   background:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05), transparent 42%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 26%),
     linear-gradient(180deg, rgba(11, 19, 31, 0.74), rgba(7, 13, 22, 0.9)),
     linear-gradient(rgba(74, 108, 141, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(74, 108, 141, 0.04) 1px, transparent 1px);
@@ -189,6 +192,7 @@ textarea {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.04),
     inset 0 0 64px rgba(86, 224, 255, 0.04),
+    inset 0 -10px 18px rgba(255, 255, 255, 0.02),
     inset 0 -24px 40px rgba(0, 0, 0, 0.22),
     0 32px 60px rgba(1, 8, 16, 0.18);
 }
@@ -206,7 +210,25 @@ textarea {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.03),
     0 20px 40px rgba(1, 8, 16, 0.18),
-    inset 0 0 18px rgba(103, 232, 249, 0.03);
+    inset 0 0 18px rgba(103, 232, 249, 0.03),
+    inset 0 0 40px rgba(255, 255, 255, 0.012);
+}
+
+.office-connector-hub {
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background:
+    radial-gradient(circle, rgba(103, 232, 249, 0.1), rgba(8, 18, 29, 0.92) 68%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 0 22px rgba(34, 211, 238, 0.08);
+}
+
+.office-floor-light {
+  z-index: 1;
+  background: linear-gradient(90deg, transparent, rgba(165, 243, 252, 0.34), transparent);
+  box-shadow: 0 0 12px rgba(103, 232, 249, 0.14);
 }
 
 .office-building {
@@ -258,7 +280,7 @@ textarea {
 }
 
 .core-reactor-stage {
-  --core-ring-outer-size: clamp(9rem, 14vw, 13rem);
+  --core-ring-outer-size: clamp(10.8rem, 17vw, 15.8rem);
   --core-ring-middle-size: calc(var(--core-ring-outer-size) * 0.78);
   --core-ring-inner-size: calc(var(--core-ring-outer-size) * 0.58);
   --core-orb-size: calc(var(--core-ring-outer-size) * 0.19);
@@ -314,6 +336,13 @@ textarea {
   box-shadow: 0 0 36px rgba(34, 211, 238, 0.1);
 }
 
+.core-reactor-ring.ring-inner.ring-ghost {
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.016),
+    0 0 20px rgba(255, 255, 255, 0.04);
+}
+
 .core-reactor-energy-field {
   width: calc(var(--core-ring-inner-size) * 0.72);
   height: calc(var(--core-ring-inner-size) * 0.72);
@@ -348,6 +377,12 @@ textarea {
   box-shadow:
     0 18px 34px rgba(1, 6, 14, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.ai-core-room {
+  box-shadow:
+    0 28px 60px rgba(1, 10, 18, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 @keyframes core-spin-clockwise {
@@ -403,11 +438,19 @@ textarea {
   .office-shell {
     min-height: 860px;
   }
+
+  .core-reactor-stage {
+    --core-ring-outer-size: clamp(9.8rem, 22vw, 13.2rem);
+  }
 }
 
 @media (max-width: 767px) {
   .office-shell {
     min-height: 1080px;
+  }
+
+  .core-reactor-stage {
+    --core-ring-outer-size: clamp(8.8rem, 26vw, 11.6rem);
   }
 }
 

@@ -204,11 +204,19 @@ export function OfficeMap({
         className="office-shell relative flex-1 overflow-hidden rounded-[calc(var(--panel-radius)-0.2rem)] border border-white/8 bg-[radial-gradient(circle_at_top,rgba(86,224,255,0.12),transparent_30%),linear-gradient(180deg,#07101a,#050b14)] p-[var(--room-gap)]"
       >
         <div className="office-corridor absolute inset-[var(--room-gap)] rounded-[calc(var(--panel-radius)-0.5rem)]" />
-        <div className="office-corridor-vertical absolute bottom-[var(--room-gap)] left-[22.5%] top-[var(--room-gap)] w-[calc(var(--room-gap)*1.55)] -translate-x-1/2 rounded-full" />
-        <div className="office-corridor-vertical absolute bottom-[var(--room-gap)] left-1/2 top-[var(--room-gap)] w-[calc(var(--room-gap)*1.65)] -translate-x-1/2 rounded-full" />
-        <div className="office-corridor-vertical absolute bottom-[var(--room-gap)] right-[22.5%] top-[var(--room-gap)] w-[calc(var(--room-gap)*1.55)] translate-x-1/2 rounded-full" />
-        <div className="office-corridor-horizontal absolute left-[var(--room-gap)] right-[var(--room-gap)] top-1/2 h-[calc(var(--room-gap)*1.65)] -translate-y-1/2 rounded-full" />
-        <div className="office-corridor-horizontal absolute bottom-[18%] left-[10%] right-[10%] h-[calc(var(--room-gap)*1.3)] rounded-full opacity-60" />
+        <div className="office-corridor-vertical absolute bottom-[var(--room-gap)] left-[31.8%] top-[var(--room-gap)] w-[calc(var(--room-gap)*1.55)] -translate-x-1/2 rounded-full" />
+        <div className="office-corridor-vertical absolute bottom-[var(--room-gap)] right-[31.8%] top-[var(--room-gap)] w-[calc(var(--room-gap)*1.55)] translate-x-1/2 rounded-full" />
+        <div className="office-corridor-horizontal absolute left-[10%] right-[10%] top-[18.4%] h-[calc(var(--room-gap)*1.2)] -translate-y-1/2 rounded-full opacity-80" />
+        <div className="office-corridor-horizontal absolute left-[10%] right-[10%] top-1/2 h-[calc(var(--room-gap)*1.5)] -translate-y-1/2 rounded-full" />
+        <div className="office-corridor-horizontal absolute bottom-[16%] left-[10%] right-[10%] h-[calc(var(--room-gap)*1.28)] rounded-full opacity-70" />
+        <div className="office-connector-hub absolute left-[31.8%] top-1/2 h-[clamp(2.4rem,3vw,3rem)] w-[clamp(2.4rem,3vw,3rem)] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+        <div className="office-connector-hub absolute right-[31.8%] top-1/2 h-[clamp(2.4rem,3vw,3rem)] w-[clamp(2.4rem,3vw,3rem)] translate-x-1/2 -translate-y-1/2 rounded-full" />
+        <div className="office-connector-hub absolute left-1/2 top-[18.4%] h-[clamp(2.1rem,2.6vw,2.7rem)] w-[clamp(2.1rem,2.6vw,2.7rem)] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+        <div className="office-connector-hub absolute left-1/2 bottom-[16%] h-[clamp(2.2rem,2.8vw,2.8rem)] w-[clamp(2.2rem,2.8vw,2.8rem)] -translate-x-1/2 translate-y-1/2 rounded-full" />
+        <div className="office-floor-light absolute left-[13%] top-[14%] h-px w-[18%]" />
+        <div className="office-floor-light absolute right-[13%] top-[14%] h-px w-[18%]" />
+        <div className="office-floor-light absolute left-[14%] bottom-[13%] h-px w-[16%]" />
+        <div className="office-floor-light absolute right-[14%] bottom-[13%] h-px w-[16%]" />
 
         <WorkflowOverlay
           workflows={workflows}
@@ -222,7 +230,7 @@ export function OfficeMap({
           onSelectWorkflow={onSelectWorkflow}
         />
 
-        <div className="office-building relative z-10 grid h-full min-h-0 grid-cols-[1.02fr_0.18fr_1.05fr_0.18fr_1.02fr] grid-rows-[1fr_1fr_1fr_1fr_1.08fr] gap-[var(--room-gap)] [grid-template-areas:'ceo_spine_strategy_bridge_news''ceo_spine_core_bridge_aiLab''image_spine_core_bridge_video''content_spine_core_bridge_data''audit_audit_south_revenue_revenue']">
+        <div className="office-building relative z-10 grid h-full min-h-0 grid-cols-[1fr_1fr_0.24fr_1.06fr_1.06fr_0.24fr_1fr_1fr] grid-rows-[1fr_1fr_1fr_1fr_1.06fr] gap-[var(--room-gap)] [grid-template-areas:'ceo_ceo_voida_strategy_strategy_voidb_news_news''ceo_ceo_voida_core_core_voidb_aiLab_aiLab''image_image_voida_core_core_voidb_video_video''content_content_voida_core_core_voidb_data_data''audit_audit_voida_revenue_revenue_voidb_data_data']">
           <AICoreRoom
             core={core}
             selected={coreSelected}

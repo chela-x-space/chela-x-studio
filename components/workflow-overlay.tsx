@@ -198,6 +198,7 @@ export function WorkflowOverlay({
         ]);
         const color = routeColor(route.colorToken);
         const widthBoost = workflow.state === "critical" ? 0.8 : workflow.state === "elevated" ? 0.35 : 0;
+        const coreHaloRadius = active ? 12 : 7.5;
 
         return (
           <g key={route.id}>
@@ -224,6 +225,8 @@ export function WorkflowOverlay({
             />
             {active ? (
               <>
+                <circle cx={hubCenter.x} cy={hubCenter.y} r={coreHaloRadius} fill={color} opacity="0.16" />
+                <circle cx={hubCenter.x} cy={hubCenter.y} r={coreHaloRadius * 0.52} fill="#ffffff" opacity="0.18" />
                 <motion.path
                   d={path}
                   fill="none"
