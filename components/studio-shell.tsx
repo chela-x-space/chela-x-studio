@@ -22,7 +22,13 @@ function dedupe(values: string[]) {
   return [...new Set(values)];
 }
 
-export function StudioShell() {
+export function StudioShell({
+  embedded = false,
+  initialSelection = null,
+}: {
+  embedded?: boolean;
+  initialSelection?: EntityReference | null;
+}) {
   const snapshot = useMemo(() => mockStudioDataSource.getSnapshot(), []);
   const registry = useMemo(() => createStudioRegistry(snapshot), [snapshot]);
   const defaultSelection = useMemo<EntityReference>(
@@ -32,8 +38,15 @@ export function StudioShell() {
         : { kind: "enterprise-core", id: snapshot.enterpriseCore.id },
     [snapshot.enterpriseCore.id, snapshot.rooms],
   );
+  const validInitialSelection = useMemo(
+    () =>
+      initialSelection && registry.getSelectedEntity(initialSelection)
+        ? initialSelection
+        : defaultSelection,
+    [defaultSelection, initialSelection, registry],
+  );
 
-  const [selectedEntity, setSelectedEntity] = useState<EntityReference | null>(defaultSelection);
+  const [selectedEntity, setSelectedEntity] = useState<EntityReference | null>(validInitialSelection);
   const [highlightedWorkflowId, setHighlightedWorkflowId] = useState<string | null>(null);
   const [activeRightRailTab, setActiveRightRailTab] = useState<ActiveRightRailTab>("flow");
   const [viewportMode, setViewportMode] = useState<ViewportMode>("desktop");
@@ -45,6 +58,10 @@ export function StudioShell() {
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    setSelectedEntity(validInitialSelection);
+  }, [validInitialSelection]);
 
   useEffect(() => {
     const syncViewport = () => {
@@ -179,13 +196,21 @@ export function StudioShell() {
   const employeesById = registry.employeesById;
 
   return (
-    <main className="h-screen overflow-hidden bg-[#040913] p-[var(--shell-gap)] text-white">
-      <div className="studio-app-grid mx-auto grid h-full max-w-[1880px] gap-[var(--shell-gap)]">
-        <div className="min-w-0 xl:row-span-3">
-          <Sidebar />
-        </div>
+    <div className={embedded ? "h-full min-h-[980px]" : "h-screen overflow-hidden bg-[#040913] p-[var(--shell-gap)] text-white"}>
+      <div
+        className={`mx-auto grid h-full gap-[var(--shell-gap)] ${
+          embedded
+            ? "min-w-[1180px] grid-cols-[minmax(0,1fr)_var(--rail-width)] grid-rows-[var(--topbar-height)_minmax(0,1fr)_var(--bottom-height)]"
+            : "studio-app-grid max-w-[1880px]"
+        }`}
+      >
+        {!embedded ? (
+          <div className="min-w-0 xl:row-span-3">
+            <Sidebar />
+          </div>
+        ) : null}
 
-        <div className="min-w-0 xl:col-start-2 xl:col-span-2 xl:row-start-1">
+        <div className={`min-w-0 ${embedded ? "col-span-2 row-start-1" : "xl:col-start-2 xl:col-span-2 xl:row-start-1"}`}>
           <TopStatusBar
             currentTime={currentTime}
             overview={snapshot.enterprise.overview}
@@ -193,7 +218,7 @@ export function StudioShell() {
           />
         </div>
 
-        <div className="min-h-0 min-w-0 xl:col-start-2 xl:row-start-2">
+        <div className={`min-h-0 min-w-0 ${embedded ? "col-start-1 row-start-2" : "xl:col-start-2 xl:row-start-2"}`}>
           <OfficeMap
             core={snapshot.enterpriseCore}
             rooms={snapshot.rooms}
@@ -243,7 +268,7 @@ export function StudioShell() {
           />
         </div>
 
-        <div className="min-h-0 min-w-0 xl:col-start-3 xl:row-start-2">
+        <div className={`min-h-0 min-w-0 ${embedded ? "col-start-2 row-start-2" : "xl:col-start-3 xl:row-start-2"}`}>
           <RightRail
             snapshot={snapshot}
             registry={registry}
@@ -261,7 +286,7 @@ export function StudioShell() {
           />
         </div>
 
-        <div className="min-h-0 min-w-0 xl:col-start-2 xl:col-span-2 xl:row-start-3">
+        <div className={`min-h-0 min-w-0 ${embedded ? "col-span-2 row-start-3" : "xl:col-start-2 xl:col-span-2 xl:row-start-3"}`}>
           <BottomOperationsPanel
             snapshot={snapshot}
             registry={registry}
@@ -271,6 +296,6 @@ export function StudioShell() {
         </div>
       </div>
       <div className="sr-only">{viewportMode}</div>
-    </main>
+    </div>
   );
 }
