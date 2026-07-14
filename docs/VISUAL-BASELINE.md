@@ -5,6 +5,7 @@
 - The office map should feel like a headquarters floor, not a dashboard of cards.
 - Rooms are treated as architectural spaces with walls, doors, floor texture, localized lighting, and shadows.
 - The visible layer answers only `who`, `where`, and `status`; all operational detail belongs in the Inspector and lower panels.
+- Every visible object should map to a stable entity in the digital twin model.
 
 ## Desktop Shell Grid
 
@@ -63,6 +64,13 @@
 - Department identity is expressed through accent color and accessory rather than separate mascot families.
 - Supported states: `running`, `idle`, `thinking`, `warning`, `error`, `offline`.
 - Selected employees receive a glow field so workstation focus is clear without adding more text.
+- The map shows only the employee name; role and model data remain in the inspector.
+
+## Selection Model
+
+- One canonical selected entity drives the inspector and related highlights.
+- Rooms, workstations, employees, workflows, decisions, alerts, and the Core are selectable.
+- Workflow and Core selections may highlight multiple related rooms without increasing visible text density.
 
 ## Workflow Philosophy
 
@@ -93,7 +101,7 @@
 ## Future Integration Plan
 
 - S0.4 remains frontend-only and keeps all kernel and backend integration out of scope.
-- S0.5 may add live events, zoom, and mini-map behavior on top of this visual foundation without reworking the component architecture.
+- S0.5 introduces the digital twin entity model and mock data adapter boundary without beginning Kernel integration.
 - Runtime-backed presence, workflow telemetry, and command signals can later map onto the AI Core and digital employee state model.
 
 ## Deferred Features
