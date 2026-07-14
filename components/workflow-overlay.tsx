@@ -16,6 +16,11 @@ interface SurfaceMetric {
   height: number;
 }
 
+interface TerminalPoint {
+  x: number;
+  y: number;
+}
+
 function centerPoint(rect: RectMetric) {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
@@ -46,6 +51,13 @@ function portPoint(point: { x: number; y: number }, side: AnchorSide) {
     return { x: point.x, y: point.y + offset };
   }
   return { x: point.x - offset, y: point.y };
+}
+
+function roomRelativePoint(rect: RectMetric, point: TerminalPoint) {
+  return {
+    x: rect.left + (point.x / 100) * rect.width,
+    y: rect.top + (point.y / 100) * rect.height,
+  };
 }
 
 function linePath(points: Array<{ x: number; y: number }>) {
@@ -122,6 +134,7 @@ function legPoints(point: { x: number; y: number }, side: AnchorSide, hub: RectM
 export function WorkflowOverlay({
   workflows,
   routes,
+  terminalTargetsByWorkflow,
   roomMetrics,
   coreMetric,
   surface,
@@ -131,6 +144,7 @@ export function WorkflowOverlay({
 }: {
   workflows: Workflow[];
   routes: WorkflowRoute[];
+  terminalTargetsByWorkflow: Record<string, { from: TerminalPoint | null; to: TerminalPoint | null }>;
   roomMetrics: Record<string, RectMetric>;
   coreMetric: RectMetric | null;
   surface: SurfaceMetric;
@@ -160,12 +174,28 @@ export function WorkflowOverlay({
         const end = anchorPoint(toRect, route.toSide);
         const startPort = portPoint(start, route.fromSide);
         const endPort = portPoint(end, route.toSide);
+        const sourceDesk = terminalTargetsByWorkflow[workflow.id]?.from
+          ? roomRelativePoint(fromRect, terminalTargetsByWorkflow[workflow.id].from as TerminalPoint)
+          : start;
+        const destinationDesk = terminalTargetsByWorkflow[workflow.id]?.to
+          ? roomRelativePoint(toRect, terminalTargetsByWorkflow[workflow.id].to as TerminalPoint)
+          : end;
         const sourceHubSide = hubSide(fromRect, coreMetric);
         const targetHubSide = hubSide(toRect, coreMetric);
         const hubCenter = centerPoint(coreMetric);
         const sourceLeg = legPoints(startPort, sourceHubSide, coreMetric);
         const targetLeg = legPoints(endPort, targetHubSide, coreMetric).reverse();
-        const path = linePath([start, startPort, ...sourceLeg, hubCenter, ...targetLeg, endPort, end]);
+        const path = linePath([
+          sourceDesk,
+          start,
+          startPort,
+          ...sourceLeg,
+          hubCenter,
+          ...targetLeg,
+          endPort,
+          end,
+          destinationDesk,
+        ]);
         const color = routeColor(route.colorToken);
         const widthBoost = workflow.state === "critical" ? 0.8 : workflow.state === "elevated" ? 0.35 : 0;
 
@@ -211,6 +241,8 @@ export function WorkflowOverlay({
                 <circle r="2.2" fill="#ffffff" opacity="0.8">
                   <animateMotion dur="2.4s" repeatCount="indefinite" path={path} />
                 </circle>
+                <circle cx={destinationDesk.x} cy={destinationDesk.y} r="3.4" fill={color} opacity="0.72" />
+                <circle cx={sourceDesk.x} cy={sourceDesk.y} r="2.6" fill="#ffffff" opacity="0.55" />
               </>
             ) : null}
             <path

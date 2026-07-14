@@ -18,6 +18,11 @@ interface SurfaceMetric {
   height: number;
 }
 
+interface WorkflowTerminalTarget {
+  from: { x: number; y: number } | null;
+  to: { x: number; y: number } | null;
+}
+
 export function OfficeMap({
   core,
   rooms,
@@ -140,6 +145,41 @@ export function OfficeMap({
     [rooms, selectedRoomIds],
   );
 
+  const terminalTargetsByWorkflow = useMemo(() => {
+    const targets: Record<string, WorkflowTerminalTarget> = {};
+
+    workflows.forEach((workflow) => {
+      const sourceRoom = rooms.find((room) => room.departmentId === workflow.sourceDepartmentId);
+      const destinationRoom = rooms.find((room) => room.departmentId === workflow.destinationDepartmentId);
+      const sourceEmployee = workflow.ownerEmployeeId ? employeesById.get(workflow.ownerEmployeeId) ?? null : null;
+      const sourceWorkstation = sourceEmployee
+        ? (workstationsByRoom.get(sourceEmployee.roomId) ?? []).find(
+            (workstation) => workstation.id === sourceEmployee.workstationId,
+          ) ?? null
+        : sourceRoom
+          ? (workstationsByRoom.get(sourceRoom.id) ?? [])[0] ?? null
+          : null;
+      const destinationEmployee =
+        workflow.relatedEmployeeIds
+          .map((employeeId) => employeesById.get(employeeId) ?? null)
+          .find((employee) => employee?.departmentId === workflow.destinationDepartmentId) ?? null;
+      const destinationWorkstation = destinationEmployee
+        ? (workstationsByRoom.get(destinationEmployee.roomId) ?? []).find(
+            (workstation) => workstation.id === destinationEmployee.workstationId,
+          ) ?? null
+        : destinationRoom
+          ? (workstationsByRoom.get(destinationRoom.id) ?? [])[0] ?? null
+          : null;
+
+      targets[workflow.id] = {
+        from: sourceWorkstation?.position ?? null,
+        to: destinationWorkstation?.position ?? null,
+      };
+    });
+
+    return targets;
+  }, [employeesById, rooms, workflows, workstationsByRoom]);
+
   return (
     <section className="studio-panel flex h-full min-h-0 min-w-0 flex-col rounded-[var(--panel-radius)] p-4">
       <div className="mb-3 flex min-w-0 items-center justify-between gap-3 px-1">
@@ -173,6 +213,7 @@ export function OfficeMap({
         <WorkflowOverlay
           workflows={workflows}
           routes={routes}
+          terminalTargetsByWorkflow={terminalTargetsByWorkflow}
           roomMetrics={roomMetrics}
           coreMetric={coreMetric}
           surface={surface}
