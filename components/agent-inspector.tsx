@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import type { Desk, Room } from "@/types/studio";
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -18,7 +19,13 @@ export function AgentInspector({
 }) {
   if (!desk) {
     return (
-      <div className="rounded-[1.7rem] border border-white/8 bg-white/[0.04] p-4">
+      <motion.div
+        key={room.id}
+        initial={{ opacity: 0.65, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="rounded-[1.7rem] border border-white/8 bg-white/[0.04] p-4"
+      >
         <div className="text-[10px] uppercase tracking-[0.3em] text-studio-mist/60">
           Department Inspector
         </div>
@@ -34,12 +41,18 @@ export function AgentInspector({
             </div>
           ))}
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="rounded-[1.7rem] border border-cyan-300/14 bg-cyan-300/[0.04] p-4">
+    <motion.div
+      key={desk.id}
+      initial={{ opacity: 0.65, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="rounded-[1.7rem] border border-cyan-300/14 bg-cyan-300/[0.04] p-4"
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-[10px] uppercase tracking-[0.3em] text-studio-mist/60">
@@ -64,6 +77,6 @@ export function AgentInspector({
         <Metric label="Last Decision" value={desk.lastDecision} />
         <Metric label="Delegation" value={desk.delegationTarget} />
       </div>
-    </div>
+    </motion.div>
   );
 }

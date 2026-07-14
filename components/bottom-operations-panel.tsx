@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import type { Desk, Room } from "@/types/studio";
 
 function MiniBars({ values }: { values: number[] }) {
@@ -26,7 +27,13 @@ export function BottomOperationsPanel({
   const activeDesk = desk ?? room.desks[0];
 
   return (
-    <section className="grid h-full grid-cols-1 gap-4 xl:grid-cols-[1.2fr_1fr_1fr_1.1fr]">
+    <motion.section
+      key={activeDesk.id}
+      initial={{ opacity: 0.72, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: "easeOut" }}
+      className="grid h-full grid-cols-1 gap-4 xl:grid-cols-[1.2fr_1fr_1fr_1.1fr]"
+    >
       <div className="studio-panel rounded-[2rem] p-4">
         <div className="text-[10px] uppercase tracking-[0.3em] text-studio-mist/60">
           Selected Agent
@@ -75,6 +82,6 @@ export function BottomOperationsPanel({
           <MiniBars values={activeDesk.performance24h} />
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }
