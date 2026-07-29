@@ -1,10 +1,10 @@
 import { EnterpriseTimeControl } from "@/components/enterprise-time-control";
 import {
   KernelOperationalStatus,
-  type KernelOperationalState,
 } from "@/components/kernel-operational-status";
 import { StudioIcon } from "@/components/studio-icon";
 import type { EnterpriseClockController } from "@/lib/enterprise-clock";
+import type { KernelSnapshotRefreshState } from "@/lib/kernel-snapshot-refresh";
 import type { EnterpriseCore, EnterpriseOverview } from "@/types/studio";
 
 function Kpi({
@@ -37,7 +37,7 @@ export function TopStatusBar({
   enterpriseClock: EnterpriseClockController;
   overview: EnterpriseOverview;
   core: EnterpriseCore;
-  kernelState: KernelOperationalState;
+  kernelState: KernelSnapshotRefreshState;
 }) {
   return (
     <header className="studio-panel flex h-full min-w-0 flex-wrap items-center gap-3 rounded-[var(--panel-radius)] px-4 py-3 2xl:flex-nowrap 2xl:gap-4 2xl:px-5">
