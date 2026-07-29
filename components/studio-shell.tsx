@@ -2,11 +2,14 @@
 
 import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import { BottomOperationsPanel } from "@/components/bottom-operations-panel";
+import type { KernelOperationalState } from "@/components/kernel-operational-status";
 import { OfficeMap } from "@/components/office-map";
 import { RightRail } from "@/components/right-rail";
 import { Sidebar } from "@/components/sidebar";
 import { TopStatusBar } from "@/components/top-status-bar";
 import { mockStudioDataSource } from "@/lib/mock-studio-data-source";
+import { KernelSnapshotDataSource } from "@/lib/kernel-snapshot-data-source";
+import { KernelSnapshotMappingError } from "@/lib/kernel-snapshot-contract";
 import { useEnterpriseClock } from "@/lib/enterprise-clock";
 import { resolveTimelineEventReference } from "@/lib/enterprise-timeline";
 import { createStudioRegistry } from "@/lib/studio-selectors";
@@ -21,6 +24,11 @@ import type {
 function dedupe(values: string[]) {
   return [...new Set(values)];
 }
+
+const kernelSnapshotDataSource = new KernelSnapshotDataSource(
+  mockStudioDataSource,
+  "/api/kernel-snapshot",
+);
 
 function focusRoomForReference(
   reference: EntityReference,
@@ -76,6 +84,9 @@ export function StudioShell({
   const [highlightedWorkflowId, setHighlightedWorkflowId] = useState<string | null>(null);
   const [activeRightRailTab, setActiveRightRailTab] = useState<ActiveRightRailTab>("flow");
   const [viewportMode, setViewportMode] = useState<ViewportMode>("desktop");
+  const [kernelState, setKernelState] = useState<KernelOperationalState>({
+    status: "loading",
+  });
   const enterpriseClock = useEnterpriseClock();
   const latestTimelineEvent = useMemo(
     () =>
@@ -92,6 +103,44 @@ export function StudioShell({
   useEffect(() => {
     setSelectedEntity(validInitialSelection);
   }, [validInitialSelection]);
+
+  useEffect(() => {
+    let active = true;
+
+    kernelSnapshotDataSource
+      .getSnapshot()
+      .then((liveSnapshot) => {
+        if (active && liveSnapshot.kernelOperational) {
+          setKernelState({
+            status: "connected",
+            projection: liveSnapshot.kernelOperational,
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+        if (error instanceof KernelSnapshotMappingError) {
+          const status =
+            error.code === "INCOMPATIBLE_VERSION"
+              ? "incompatible"
+              : error.code === "REJECTED_INTAKE"
+                ? "rejected"
+                : "disconnected";
+          setKernelState({ status, message: error.message });
+          return;
+        }
+        setKernelState({
+          status: "disconnected",
+          message: "CHELA-X Kernel snapshot is unavailable.",
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const syncViewport = () => {
@@ -258,6 +307,7 @@ export function StudioShell({
             enterpriseClock={enterpriseClock}
             overview={snapshot.enterprise.overview}
             core={snapshot.enterpriseCore}
+            kernelState={kernelState}
           />
         </div>
 

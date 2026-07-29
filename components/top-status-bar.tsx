@@ -1,4 +1,8 @@
 import { EnterpriseTimeControl } from "@/components/enterprise-time-control";
+import {
+  KernelOperationalStatus,
+  type KernelOperationalState,
+} from "@/components/kernel-operational-status";
 import { StudioIcon } from "@/components/studio-icon";
 import type { EnterpriseClockController } from "@/lib/enterprise-clock";
 import type { EnterpriseCore, EnterpriseOverview } from "@/types/studio";
@@ -28,10 +32,12 @@ export function TopStatusBar({
   enterpriseClock,
   overview,
   core,
+  kernelState,
 }: {
   enterpriseClock: EnterpriseClockController;
   overview: EnterpriseOverview;
   core: EnterpriseCore;
+  kernelState: KernelOperationalState;
 }) {
   return (
     <header className="studio-panel flex h-full min-w-0 flex-wrap items-center gap-3 rounded-[var(--panel-radius)] px-4 py-3 2xl:flex-nowrap 2xl:gap-4 2xl:px-5">
@@ -47,6 +53,8 @@ export function TopStatusBar({
       <div className="shrink-0 rounded-full border border-amber-300/12 bg-amber-300/[0.06] px-3 py-1.5 text-[0.62rem] uppercase tracking-[0.18em] text-amber-100/78">
         {overview.disclosureLabel}
       </div>
+
+      <KernelOperationalStatus state={kernelState} />
 
       <div className="min-w-0 shrink-0">
         <EnterpriseTimeControl clock={enterpriseClock} />
