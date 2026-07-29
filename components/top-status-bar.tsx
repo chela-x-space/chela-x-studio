@@ -1,4 +1,6 @@
+import { EnterpriseTimeControl } from "@/components/enterprise-time-control";
 import { StudioIcon } from "@/components/studio-icon";
+import type { EnterpriseClockController } from "@/lib/enterprise-clock";
 import type { EnterpriseCore, EnterpriseOverview } from "@/types/studio";
 
 function Kpi({
@@ -23,11 +25,11 @@ function Kpi({
 }
 
 export function TopStatusBar({
-  currentTime,
+  enterpriseClock,
   overview,
   core,
 }: {
-  currentTime: string;
+  enterpriseClock: EnterpriseClockController;
   overview: EnterpriseOverview;
   core: EnterpriseCore;
 }) {
@@ -46,15 +48,11 @@ export function TopStatusBar({
         {overview.disclosureLabel}
       </div>
 
-      <div className="hidden shrink-0 items-center gap-3 xl:flex">
-        <div className="rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-2.5">
-          <div className="flex items-center gap-2 text-studio-mist">
-            <StudioIcon name="clock" className="h-4 w-4" />
-            <span className="text-xs uppercase tracking-[0.24em]">Current Time</span>
-          </div>
-          <div className="mt-1.5 font-display text-lg text-white">{currentTime}</div>
-        </div>
+      <div className="hidden shrink-0 xl:block">
+        <EnterpriseTimeControl clock={enterpriseClock} />
+      </div>
 
+      <div className="hidden shrink-0 items-center gap-3 2xl:flex">
         <button type="button" className="studio-control">
           <StudioIcon name="bell" className="h-5 w-5" />
         </button>

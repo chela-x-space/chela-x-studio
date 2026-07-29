@@ -7,16 +7,9 @@ import { RightRail } from "@/components/right-rail";
 import { Sidebar } from "@/components/sidebar";
 import { TopStatusBar } from "@/components/top-status-bar";
 import { mockStudioDataSource } from "@/lib/mock-studio-data-source";
+import { useEnterpriseClock } from "@/lib/enterprise-clock";
 import { createStudioRegistry } from "@/lib/studio-selectors";
 import type { ActiveRightRailTab, EntityReference, ViewportMode } from "@/types/studio";
-
-function formatTime(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).format(date);
-}
 
 function dedupe(values: string[]) {
   return [...new Set(values)];
@@ -50,14 +43,7 @@ export function StudioShell({
   const [highlightedWorkflowId, setHighlightedWorkflowId] = useState<string | null>(null);
   const [activeRightRailTab, setActiveRightRailTab] = useState<ActiveRightRailTab>("flow");
   const [viewportMode, setViewportMode] = useState<ViewportMode>("desktop");
-  const [currentTime, setCurrentTime] = useState<string>("--:--:--");
-
-  useEffect(() => {
-    const update = () => setCurrentTime(formatTime(new Date()));
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const enterpriseClock = useEnterpriseClock();
 
   useEffect(() => {
     setSelectedEntity(validInitialSelection);
@@ -214,7 +200,7 @@ export function StudioShell({
 
         <div className={`min-w-0 ${embedded ? "col-span-2 row-start-1" : "xl:col-start-2 xl:col-span-2 xl:row-start-1"}`}>
           <TopStatusBar
-            currentTime={currentTime}
+            enterpriseClock={enterpriseClock}
             overview={snapshot.enterprise.overview}
             core={snapshot.enterpriseCore}
           />
