@@ -1,5 +1,18 @@
 # Changelog
 
+## S3 Enterprise Operating Theater
+
+- restored and verified a clean production baseline
+- added centralized Enterprise Time with local and UTC displays, pause/resume, and deterministic simulation speeds
+- added a newest-first Enterprise Timeline with typed categories, severity, timestamps, scrolling, and entity synchronization
+- added Headquarters Focus Mode with room emphasis, containing-room synchronization, explicit exit, and Escape support
+- upgraded the CHELA-X Core Reactor with runtime-synchronized rings, pulse, glow, event ripple, and reduced-motion behavior
+- extended the Mission Inspector with contextual runtime, workflow, task, event, entity, and operational metadata
+- completed responsive closure fixes for 1200×800, 1366×768, and 1920×1080
+- completed accessibility closure fixes for control names, keyboard operation, focus visibility, semantic structure, and reduced motion
+- verified lint, strict TypeScript, the production build, all 15 routes, integrated regressions, and the supported desktop viewports
+- closed S3 at implementation range `6f82717` through `ce6b1d8`; Kernel integration and S4 remain unauthorized
+
 ## S2 Production Web Application Foundation
 
 - added a reusable multi-route Studio application shell with persistent navigation and mock-mode disclosure

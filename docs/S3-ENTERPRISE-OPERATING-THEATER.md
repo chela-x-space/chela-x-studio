@@ -1,10 +1,65 @@
-git branch --show-current
-git status --short
+# CHELA-X Studio S3 Implementation Directive
 
-python3 <<'PY'
-from pathlib import Path
+## Closure and Verification
 
-content = r"""# CHELA-X Studio S3 Implementation Directive
+Milestone:
+
+S3 — Enterprise Operating Theater
+
+Final status:
+
+- IMPLEMENTED
+- VERIFIED
+- CLOSED
+
+Final implementation range:
+
+`6f82717` through `ce6b1d8`
+
+Closed capabilities:
+
+- production baseline restoration
+- Enterprise Time
+- Enterprise Timeline
+- Headquarters Focus Mode
+- CHELA-X Core Reactor
+- Mission Inspector
+- responsive closure fixes
+- accessibility closure fixes
+
+Final validation:
+
+- `npm run lint` passed with no warnings or errors
+- production build passed
+- strict TypeScript validation passed
+- all 15 routes built successfully
+- integrated regression validation passed
+- 1200×800 responsive validation passed
+- 1366×768 responsive validation passed
+- 1920×1080 responsive validation passed
+- accessibility validation passed
+
+Scope boundary and known limitations:
+
+- deterministic mock data only
+- CHELA-X Kernel is not connected
+- no live backend
+- no real event streaming
+- no authentication
+- no persistence
+- no real agent execution
+- Kernel integration has not started
+- S4 is not authorized
+
+Governance:
+
+- S3 closure does not authorize Kernel integration
+- S3 closure does not authorize S4
+- new work requires explicit human authorization
+- architecture changes require the appropriate Architecture Decision Record
+
+The authorization and implementation directive below is retained as the
+historical scope under which S3 was delivered.
 
 ## Authorization
 
