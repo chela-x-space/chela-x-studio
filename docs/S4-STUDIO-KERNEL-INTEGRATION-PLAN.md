@@ -2,15 +2,38 @@
 
 ## Planning Status
 
-Status: READY FOR HUMAN REVIEW
+Status: FIRST READ-ONLY VERTICAL SLICE IMPLEMENTED
 
-Implementation authorization: NOT GRANTED
+Implementation authorization: BOUNDED FIRST SLICE COMPLETED
 
 Architecture Freeze: ACTIVE
 
-This document prepares a future S4 implementation milestone. It does not
-authorize S4, connect CHELA-X Kernel, add a backend, or change runtime
-behavior.
+The Human Authority authorized the first read-only S4 vertical slice after
+ADR-0006 was amended. That slice is implemented through the accepted
+K15-to-K14 boundary and exposes a coherent, versioned external snapshot.
+This status does not authorize later S4 phases, commands, mutations, or
+production deployment.
+
+## First Live Slice Record
+
+The first slice provides:
+
+- exact-match `external.snapshot.v1` compatibility
+- one coherent snapshot generation
+- accepted-only K15 admission and K14 handoff
+- partial runtime, workflow, task, and agent summaries from existing
+  authoritative reads
+- explicit unavailable decision and alert sections
+- a same-origin Studio boundary client and typed `StudioSnapshot` mapping
+- visible loading, connected/partial, incompatible, rejected, and
+  disconnected states
+- no silent fallback from failed live mode to mock success
+
+The existing S3 headquarters entities remain explicitly presentation/demo
+data and are not relabeled as authoritative Kernel entities. Snapshot
+history, incremental streaming, command/write operations, production
+authentication, deployment, and remaining route migration are outside this
+slice and require separate human authorization.
 
 ## Objective
 
@@ -451,31 +474,26 @@ An authorized integration is acceptable only when:
 
 ## 14. Out of Scope
 
-- implementing S4 in this planning milestone
-- connecting Studio to CHELA-X Kernel
-- changing the Gateway, Adapter, Kernel, Runtime, or Agents
-- modifying existing Gateway / Adapter behavior or contracts; any future
-  Studio-side adapter implementation requires a separately authorized scope
-  against the existing frozen boundary
+- later S4 phases beyond the bounded first read-only slice
+- modifying frozen Gateway, Adapter, Kernel, Runtime, Agent, or K1–K15
+  contracts
 - changing K1–K15 APIs or contracts
-- inventing endpoints, payloads, event types, or transports
-- adding a backend or proxy service
+- inventing event types or transport-specific domain contracts
 - adding authentication or authorization
 - adding persistence or a new event store
-- adding WebSocket, SSE, polling, or another transport before the existing
-  contract is verified
+- adding WebSocket, SSE, polling, snapshot history, or event streaming
 - changing routes, Studio architecture, entity kinds, or selection semantics
 - changing Headquarters layout or S3 visual behavior
 - implementing new runtime commands
 - real agent execution
 - production deployment
 - CES or AI Engineering OS integration
-- S4 implementation authorization
+- authorization for command/write integration or another milestone
 
 ## Governance Checkpoint
 
-This plan is ready for human review only. Before implementation, humans must
-explicitly authorize S4 and provide access to the authoritative frozen K1–K15
-contract catalog. Any discovered need to change architecture or a frozen
-contract requires the appropriate Architecture Decision Record and separate
-authorization.
+The bounded first read-only slice is implemented. No later S4 phase is
+automatically authorized. Any command/write path, production authentication,
+streaming, snapshot history, deployment work, architecture change, or frozen
+contract change requires the applicable human authorization and governance
+review.

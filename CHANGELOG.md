@@ -1,5 +1,14 @@
 # Changelog
 
+## S4 First Read-Only Vertical Slice
+
+- added an exact-version external Kernel snapshot client and typed Studio mapping
+- exposed coherent generation metadata and partial runtime, workflow, task, and agent summaries
+- preserved explicit unavailable decision and alert sections without fabrication
+- displayed loading, connected/partial, incompatible, rejected, and disconnected states
+- verified rejected and disconnected live reads never silently fall back to mock success
+- retained S3 presentation data as explicit demo data; commands, streaming, authentication, deployment, and later S4 phases remain out of scope
+
 ## S3 Enterprise Operating Theater
 
 - restored and verified a clean production baseline

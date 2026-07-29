@@ -9,8 +9,9 @@ Current status:
 - S1 living enterprise headquarters visual upgrade implemented in the frontend
 - S2 production web application foundation implemented in the frontend
 - S3 Enterprise Operating Theater implemented, verified, and closed
-- mock data only
-- Kernel disconnected
+- S4 first read-only Kernel snapshot slice implemented
+- S3 presentation data remains explicitly mock/demo data
+- live Kernel operational status is exposed separately through the accepted boundary
 
 Key concepts:
 
@@ -27,6 +28,7 @@ Key concepts:
 - newest-first enterprise event timeline
 - room focus mode and contextual Mission Inspector
 - runtime-synchronized CHELA-X Core Reactor
+- exact-version Kernel snapshot mapping with explicit partial/unavailable states
 
 Primary docs:
 
@@ -35,6 +37,7 @@ Primary docs:
 - [docs/S1-LIVING-HQ.md](/home/chela-x/chela-x-studio/docs/S1-LIVING-HQ.md:1)
 - [docs/WEB-APP.md](/home/chela-x/chela-x-studio/docs/WEB-APP.md:1)
 - [docs/S3-ENTERPRISE-OPERATING-THEATER.md](/home/chela-x/chela-x-studio/docs/S3-ENTERPRISE-OPERATING-THEATER.md:1)
+- [docs/S4-STUDIO-KERNEL-INTEGRATION-PLAN.md](/home/chela-x/chela-x-studio/docs/S4-STUDIO-KERNEL-INTEGRATION-PLAN.md:1)
 
 Route map:
 
@@ -54,12 +57,10 @@ Route map:
 - `/reports`
 - `/settings`
 
-Out of scope in the current repository state:
+Still out of scope in the current repository state:
 
-- backend services
-- live APIs
-- Kernel runtime integration
 - command execution protocols
 - authentication and persistence
 - real event streaming and agent execution
-- S4 features
+- snapshot history and production deployment
+- remaining S4 phases without explicit human authorization
