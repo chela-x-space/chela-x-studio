@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { AgentDesk } from "@/components/agent-desk";
 import type { DigitalEmployee, Room, Workstation } from "@/types/studio";
 
@@ -248,6 +248,9 @@ export const OfficeRoom = memo(function OfficeRoom({
   employeesById,
   selected,
   related,
+  focusModeActive,
+  focused,
+  focusRelated,
   selectedWorkstationId,
   selectedEmployeeId,
   relatedEmployeeIds,
@@ -261,6 +264,9 @@ export const OfficeRoom = memo(function OfficeRoom({
   employeesById: Map<string, DigitalEmployee>;
   selected: boolean;
   related: boolean;
+  focusModeActive: boolean;
+  focused: boolean;
+  focusRelated: boolean;
   selectedWorkstationId: string | null;
   selectedEmployeeId: string | null;
   relatedEmployeeIds: string[];
@@ -269,6 +275,7 @@ export const OfficeRoom = memo(function OfficeRoom({
   onSelectEmployee: (employeeId: string) => void;
   registerRef: (roomId: string, node: HTMLElement | null) => void;
 }) {
+  const reducedMotion = useReducedMotion();
   const wideRoom = room.gridArea === "audit" || room.gridArea === "revenue";
   const limit = wideRoom ? 4 : 2;
   const visible = useMemo(
@@ -276,13 +283,24 @@ export const OfficeRoom = memo(function OfficeRoom({
     [workstations, selectedWorkstationId, limit],
   );
   const hiddenCount = Math.max(workstations.length - visible.length, 0);
+  const focusAnimation = !focusModeActive
+    ? { opacity: 1, scale: 1, y: 0, filter: "saturate(1) brightness(1)" }
+    : focused
+      ? { opacity: 1, scale: 1.018, y: -2, filter: "saturate(1.08) brightness(1.05)" }
+      : focusRelated
+        ? { opacity: 0.7, scale: 0.994, y: 0, filter: "saturate(0.78) brightness(0.82)" }
+        : { opacity: 0.4, scale: 0.985, y: 0, filter: "saturate(0.5) brightness(0.7)" };
 
   return (
     <motion.section
       ref={(node) => registerRef(room.id, node)}
       layout
+      animate={focusAnimation}
+      transition={{ duration: reducedMotion ? 0 : 0.28, ease: "easeOut" }}
       role="button"
       tabIndex={0}
+      aria-current={focused ? "true" : undefined}
+      aria-label={`${room.name}${focused ? ", focused room" : ""}`}
       onClick={() => onSelectRoom(room.id)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -290,9 +308,11 @@ export const OfficeRoom = memo(function OfficeRoom({
           onSelectRoom(room.id);
         }
       }}
-      whileHover={{ scale: 1.006 }}
+      whileHover={reducedMotion ? undefined : { scale: focused ? 1.022 : focusModeActive ? 0.995 : 1.006 }}
       className={`office-room relative flex min-h-0 min-w-0 cursor-pointer flex-col overflow-hidden rounded-[var(--room-radius)] border ${room.presentation.wallTint} bg-[rgba(5,13,22,0.6)] p-[var(--room-pad)] transition focus-within:ring-2 focus-within:ring-cyan-300/60 ${
-        selected
+        focused
+          ? "z-20 ring-2 ring-cyan-200/75 shadow-[0_0_0_1px_rgba(165,243,252,0.28),0_0_46px_rgba(34,211,238,0.24)]"
+          : selected
           ? "ring-1 ring-cyan-300/55 shadow-[0_0_0_1px_rgba(103,232,249,0.18),0_0_38px_rgba(34,211,238,0.16)]"
           : related
             ? "ring-1 ring-cyan-300/18 shadow-[0_0_24px_rgba(34,211,238,0.08)]"
@@ -365,7 +385,9 @@ export const OfficeRoom = memo(function OfficeRoom({
           </div>
 
           <div className="mt-2 flex items-center justify-between gap-2 text-[0.64rem] uppercase tracking-[0.16em] text-studio-mist/72">
-            <span className="truncate">{selected ? "Inspector synced" : room.shortLabel}</span>
+            <span className="truncate">
+              {focused ? "Room focus active" : selected ? "Inspector synced" : room.shortLabel}
+            </span>
             {hiddenCount > 0 ? (
               <span className="shrink-0 rounded-full border border-white/8 bg-white/[0.04] px-2 py-1 text-[0.65rem] text-white/85">
                 +{hiddenCount} agents

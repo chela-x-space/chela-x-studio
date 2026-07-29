@@ -37,7 +37,9 @@ export function OfficeMap({
   relatedEmployeeIds,
   activeWorkflowIds,
   dimmedWorkflowIds,
+  focusedRoomId,
   coreSelected,
+  onClearFocus,
   onSelectRoom,
   onSelectWorkstation,
   onSelectEmployee,
@@ -57,7 +59,9 @@ export function OfficeMap({
   relatedEmployeeIds: string[];
   activeWorkflowIds: string[];
   dimmedWorkflowIds: string[];
+  focusedRoomId: string | null;
   coreSelected: boolean;
+  onClearFocus: () => void;
   onSelectRoom: (roomId: string) => void;
   onSelectWorkstation: (workstationId: string) => void;
   onSelectEmployee: (employeeId: string) => void;
@@ -70,6 +74,22 @@ export function OfficeMap({
   const [roomMetrics, setRoomMetrics] = useState<Record<string, RectMetric>>({});
   const [coreMetric, setCoreMetric] = useState<RectMetric | null>(null);
   const [surface, setSurface] = useState<SurfaceMetric>({ width: 0, height: 0 });
+  const focusModeActive = focusedRoomId !== null;
+
+  useEffect(() => {
+    if (!focusModeActive) {
+      return;
+    }
+
+    const exitOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClearFocus();
+      }
+    };
+
+    window.addEventListener("keydown", exitOnEscape);
+    return () => window.removeEventListener("keydown", exitOnEscape);
+  }, [focusModeActive, onClearFocus]);
 
   useEffect(() => {
     const container = shellRef.current;
@@ -180,6 +200,26 @@ export function OfficeMap({
     return targets;
   }, [employeesById, rooms, workflows, workstationsByRoom]);
 
+  const focusRelatedRoomIds = useMemo(() => {
+    if (!focusedRoomId) {
+      return [];
+    }
+
+    const departmentIds = new Set<string>();
+    workflows.forEach((workflow) => {
+      if (activeWorkflowIds.includes(workflow.id)) {
+        departmentIds.add(workflow.sourceDepartmentId);
+        departmentIds.add(workflow.destinationDepartmentId);
+      }
+    });
+
+    return rooms
+      .filter(
+        (room) => room.id !== focusedRoomId && departmentIds.has(room.departmentId),
+      )
+      .map((room) => room.id);
+  }, [activeWorkflowIds, focusedRoomId, rooms, workflows]);
+
   return (
     <section className="studio-panel flex h-full min-h-0 min-w-0 flex-col rounded-[var(--panel-radius)] p-4">
       <div className="mb-3 flex min-w-0 items-center justify-between gap-3 px-1">
@@ -191,10 +231,28 @@ export function OfficeMap({
             Enterprise Headquarters
           </div>
         </div>
-        <div className="shrink-0 rounded-2xl border border-white/8 bg-white/[0.04] px-3 py-2 text-right text-[11px]">
-          <div className="uppercase tracking-[0.24em] text-studio-mist/60">Selected</div>
-          <div className="mt-1 max-w-[18ch] truncate text-white" title={selectedRoomLabel || core.name}>
-            {selectedRoomLabel || core.name}
+        <div className="flex shrink-0 items-center gap-2">
+          {focusModeActive ? (
+            <button
+              type="button"
+              onClick={onClearFocus}
+              className="rounded-2xl border border-cyan-300/24 bg-cyan-300/[0.08] px-3 py-2 text-[0.65rem] uppercase tracking-[0.16em] text-cyan-100 transition hover:border-cyan-300/45 hover:bg-cyan-300/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/65"
+              aria-label="Return to full headquarters view"
+            >
+              Back to Headquarters
+              <span className="ml-2 text-studio-mist/65">Esc</span>
+            </button>
+          ) : null}
+          <div
+            className="rounded-2xl border border-white/8 bg-white/[0.04] px-3 py-2 text-right text-[11px]"
+            aria-live="polite"
+          >
+            <div className="uppercase tracking-[0.24em] text-studio-mist/60">
+              {focusModeActive ? "Room Focus" : "Selected"}
+            </div>
+            <div className="mt-1 max-w-[18ch] truncate text-white" title={selectedRoomLabel || core.name}>
+              {selectedRoomLabel || core.name}
+            </div>
           </div>
         </div>
       </div>
@@ -230,7 +288,11 @@ export function OfficeMap({
           onSelectWorkflow={onSelectWorkflow}
         />
 
-        <div className="office-building relative z-10 grid h-full min-h-0 grid-cols-[1fr_1fr_0.24fr_1.06fr_1.06fr_0.24fr_1fr_1fr] grid-rows-[1fr_1fr_1fr_1fr_1.06fr] gap-[var(--room-gap)] [grid-template-areas:'ceo_ceo_voida_strategy_strategy_voidb_news_news''ceo_ceo_voida_core_core_voidb_aiLab_aiLab''image_image_voida_core_core_voidb_video_video''content_content_voida_core_core_voidb_data_data''audit_audit_voida_revenue_revenue_voidb_data_data']">
+        <div
+          className={`office-building relative z-10 grid h-full min-h-0 grid-cols-[1fr_1fr_0.24fr_1.06fr_1.06fr_0.24fr_1fr_1fr] grid-rows-[1fr_1fr_1fr_1fr_1.06fr] gap-[var(--room-gap)] [grid-template-areas:'ceo_ceo_voida_strategy_strategy_voidb_news_news''ceo_ceo_voida_core_core_voidb_aiLab_aiLab''image_image_voida_core_core_voidb_video_video''content_content_voida_core_core_voidb_data_data''audit_audit_voida_revenue_revenue_voidb_data_data'] ${
+            focusModeActive ? "office-building--focused" : ""
+          }`}
+        >
           <AICoreRoom
             core={core}
             selected={coreSelected}
@@ -248,6 +310,9 @@ export function OfficeMap({
               employeesById={employeesById}
               selected={selectedRoomIds.includes(room.id)}
               related={!selectedRoomIds.includes(room.id) && relatedRoomIds.includes(room.id)}
+              focusModeActive={focusModeActive}
+              focused={focusedRoomId === room.id}
+              focusRelated={focusRelatedRoomIds.includes(room.id)}
               selectedWorkstationId={selectedWorkstationId}
               selectedEmployeeId={selectedEmployeeId}
               relatedEmployeeIds={relatedEmployeeIds}

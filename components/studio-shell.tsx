@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import { BottomOperationsPanel } from "@/components/bottom-operations-panel";
 import { OfficeMap } from "@/components/office-map";
 import { RightRail } from "@/components/right-rail";
@@ -10,10 +10,40 @@ import { mockStudioDataSource } from "@/lib/mock-studio-data-source";
 import { useEnterpriseClock } from "@/lib/enterprise-clock";
 import { resolveTimelineEventReference } from "@/lib/enterprise-timeline";
 import { createStudioRegistry } from "@/lib/studio-selectors";
-import type { ActiveRightRailTab, EntityReference, ViewportMode } from "@/types/studio";
+import type {
+  ActiveRightRailTab,
+  EntityReference,
+  StudioSnapshot,
+  ViewportMode,
+} from "@/types/studio";
 
 function dedupe(values: string[]) {
   return [...new Set(values)];
+}
+
+function focusRoomForReference(
+  reference: EntityReference,
+  snapshot: StudioSnapshot,
+): string | null {
+  if (reference.kind === "room") {
+    return snapshot.rooms.some((room) => room.id === reference.id) ? reference.id : null;
+  }
+
+  if (reference.kind === "workstation") {
+    return (
+      snapshot.workstations.find((workstation) => workstation.id === reference.id)?.roomId ??
+      null
+    );
+  }
+
+  if (reference.kind === "digital-employee") {
+    return (
+      snapshot.digitalEmployees.find((employee) => employee.id === reference.id)?.roomId ??
+      null
+    );
+  }
+
+  return null;
 }
 
 export function StudioShell({
@@ -41,6 +71,7 @@ export function StudioShell({
   );
 
   const [selectedEntity, setSelectedEntity] = useState<EntityReference | null>(validInitialSelection);
+  const [focusedRoomId, setFocusedRoomId] = useState<string | null>(null);
   const [highlightedWorkflowId, setHighlightedWorkflowId] = useState<string | null>(null);
   const [activeRightRailTab, setActiveRightRailTab] = useState<ActiveRightRailTab>("flow");
   const [viewportMode, setViewportMode] = useState<ViewportMode>("desktop");
@@ -183,6 +214,17 @@ export function StudioShell({
   }, [rooms, workstations]);
 
   const employeesById = registry.employeesById;
+  const clearRoomFocus = useCallback(() => setFocusedRoomId(null), []);
+  const synchronizeSelection = useCallback((reference: EntityReference) => {
+    startTransition(() => {
+      setSelectedEntity(reference);
+      setFocusedRoomId(focusRoomForReference(reference, snapshot));
+      setHighlightedWorkflowId(reference.kind === "workflow" ? reference.id : null);
+      if (reference.kind === "workflow") {
+        setActiveRightRailTab("flow");
+      }
+    });
+  }, [snapshot]);
 
   return (
     <div className={embedded ? "h-full min-h-[980px]" : "h-screen overflow-hidden bg-[#040913] p-[var(--shell-gap)] text-white"}>
@@ -222,38 +264,25 @@ export function StudioShell({
             relatedEmployeeIds={relatedEntities.employeeIds}
             activeWorkflowIds={activeWorkflowIds}
             dimmedWorkflowIds={dimmedWorkflowIds}
+            focusedRoomId={focusedRoomId}
             coreSelected={resolvedSelection?.kind === "enterprise-core"}
-            onSelectRoom={(roomId) => {
-              startTransition(() => {
-                setSelectedEntity({ kind: "room", id: roomId });
-                setHighlightedWorkflowId(null);
-              });
-            }}
-            onSelectWorkstation={(workstationId) => {
-              startTransition(() => {
-                setSelectedEntity({ kind: "workstation", id: workstationId });
-                setHighlightedWorkflowId(null);
-              });
-            }}
-            onSelectEmployee={(employeeId) => {
-              startTransition(() => {
-                setSelectedEntity({ kind: "digital-employee", id: employeeId });
-                setHighlightedWorkflowId(null);
-              });
-            }}
-            onSelectWorkflow={(workflowId) => {
-              startTransition(() => {
-                setSelectedEntity({ kind: "workflow", id: workflowId });
-                setHighlightedWorkflowId(workflowId);
-                setActiveRightRailTab("flow");
-              });
-            }}
-            onSelectCore={() => {
-              startTransition(() => {
-                setSelectedEntity({ kind: "enterprise-core", id: snapshot.enterpriseCore.id });
-                setHighlightedWorkflowId(null);
-              });
-            }}
+            onClearFocus={clearRoomFocus}
+            onSelectRoom={(roomId) => synchronizeSelection({ kind: "room", id: roomId })}
+            onSelectWorkstation={(workstationId) =>
+              synchronizeSelection({ kind: "workstation", id: workstationId })
+            }
+            onSelectEmployee={(employeeId) =>
+              synchronizeSelection({ kind: "digital-employee", id: employeeId })
+            }
+            onSelectWorkflow={(workflowId) =>
+              synchronizeSelection({ kind: "workflow", id: workflowId })
+            }
+            onSelectCore={() =>
+              synchronizeSelection({
+                kind: "enterprise-core",
+                id: snapshot.enterpriseCore.id,
+              })
+            }
           />
         </div>
 
@@ -266,12 +295,7 @@ export function StudioShell({
             activeTab={activeRightRailTab}
             activeWorkflowIds={activeWorkflowIds}
             onChangeTab={setActiveRightRailTab}
-            onSelectEntity={(reference) => {
-              startTransition(() => {
-                setSelectedEntity(reference);
-                setHighlightedWorkflowId(reference.kind === "workflow" ? reference.id : null);
-              });
-            }}
+            onSelectEntity={synchronizeSelection}
           />
         </div>
 
@@ -284,15 +308,7 @@ export function StudioShell({
             resolveTimelineReference={(event) =>
               resolveTimelineEventReference(event, snapshot)
             }
-            onSelectEntity={(reference) => {
-              startTransition(() => {
-                setSelectedEntity(reference);
-                setHighlightedWorkflowId(reference.kind === "workflow" ? reference.id : null);
-                if (reference.kind === "workflow") {
-                  setActiveRightRailTab("flow");
-                }
-              });
-            }}
+            onSelectEntity={synchronizeSelection}
           />
         </div>
       </div>

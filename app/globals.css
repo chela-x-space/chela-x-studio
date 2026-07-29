@@ -246,6 +246,14 @@ textarea {
     inset 0 0 70px rgba(86, 224, 255, 0.03);
 }
 
+.office-building--focused .ai-core-room {
+  opacity: 0.62;
+  filter: saturate(0.68) brightness(0.78);
+  transition:
+    opacity 280ms ease,
+    filter 280ms ease;
+}
+
 .office-room::before {
   content: "";
   position: absolute;
@@ -455,6 +463,10 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .office-building--focused .ai-core-room {
+    transition: none;
+  }
+
   .core-reactor-ring.ring-outer,
   .core-reactor-ring.ring-middle {
     animation: none !important;
