@@ -1,5 +1,14 @@
 # Changelog
 
+## S4 Read-Only Bootstrap Refresh
+
+- expanded the live operational panel with authoritative workflow, task, and agent status and relationships
+- added serialized 15-second snapshot refresh without overlapping request loops
+- retained the last validated generation only under an explicit degraded/stale state
+- added automatic recovery disclosure and obsolete-request protection
+- verified connected, partial, degraded, recovered, incompatible, rejected, and disconnected states without silent mock fallback
+- kept unmatched S3 headquarters identities as explicitly labeled demo presentation data
+
 ## S4 First Read-Only Vertical Slice
 
 - added an exact-version external Kernel snapshot client and typed Studio mapping

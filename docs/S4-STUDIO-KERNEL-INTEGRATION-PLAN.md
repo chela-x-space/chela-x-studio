@@ -2,9 +2,9 @@
 
 ## Planning Status
 
-Status: FIRST READ-ONLY VERTICAL SLICE IMPLEMENTED
+Status: READ-ONLY BOOTSTRAP REFRESH IMPLEMENTED
 
-Implementation authorization: BOUNDED FIRST SLICE COMPLETED
+Implementation authorization: BOUNDED READ-ONLY PHASE COMPLETED
 
 Architecture Freeze: ACTIVE
 
@@ -13,6 +13,37 @@ ADR-0006 was amended. That slice is implemented through the accepted
 K15-to-K14 boundary and exposes a coherent, versioned external snapshot.
 This status does not authorize later S4 phases, commands, mutations, or
 production deployment.
+
+## Read-Only Bootstrap Refresh Record
+
+The next authorized read-only phase completes deterministic refresh and
+recovery for the bounded operational snapshot established by the first
+slice:
+
+- runtime identity, presence, and readiness remain live
+- workflow status and authoritative task references are now displayed
+- task status and authoritative workflow references are now displayed
+- agent status and authoritative runtime references are now displayed
+- each section remains explicitly `PARTIAL` or `UNAVAILABLE`
+- snapshots refresh serially every 15 seconds, scheduled only after the
+  previous request settles
+- a temporary failure retains the last validated generation only with an
+  explicit `Degraded · stale` state
+- a successful read after failure is explicitly marked `Recovered`
+- stopped or obsolete requests cannot publish over the active lifecycle
+- incompatible and rejected reads remain controlled failures with no mock
+  fallback
+
+The authoritative `CX-*` identities do not match the S3 demo entity
+identities. They are therefore shown as a separate live operational
+projection rather than being merged into rooms, employees, workflows, or
+tasks. This prevents fabricated identity mappings and mixed-authority
+relationships.
+
+Formal Phase 3 Top View migration remains incomplete because frozen
+contracts do not provide authoritative headquarters rooms, workstations,
+display names, or presentation relationships. Route migration, events,
+Enterprise Time, and commands remain separately gated.
 
 ## First Live Slice Record
 

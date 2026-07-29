@@ -10,6 +10,7 @@ Current status:
 - S2 production web application foundation implemented in the frontend
 - S3 Enterprise Operating Theater implemented, verified, and closed
 - S4 first read-only Kernel snapshot slice implemented
+- S4 deterministic read-only snapshot refresh and recovery implemented
 - S3 presentation data remains explicitly mock/demo data
 - live Kernel operational status is exposed separately through the accepted boundary
 
@@ -29,6 +30,7 @@ Key concepts:
 - room focus mode and contextual Mission Inspector
 - runtime-synchronized CHELA-X Core Reactor
 - exact-version Kernel snapshot mapping with explicit partial/unavailable states
+- live runtime, workflow, task, and agent summaries with stale/recovered disclosure
 
 Primary docs:
 
