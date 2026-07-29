@@ -18,7 +18,7 @@ export class KernelSnapshotDataSource {
   constructor(
     presentationSource: Pick<StudioDataSource, "getSnapshot">,
     endpoint: string,
-    fetchSnapshot: KernelSnapshotFetch = fetch,
+    fetchSnapshot: KernelSnapshotFetch = (input, init) => fetch(input, init),
   ) {
     this.presentationSource = presentationSource;
     this.endpoint = endpoint;

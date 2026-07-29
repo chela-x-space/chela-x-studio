@@ -1541,7 +1541,7 @@ const enterprise: Enterprise = {
     runningWorkflows: workflows.length,
     decisionsPending: decisions.filter((decision) => decision.status === "Pending").length,
     revenueToday: "$182K",
-    disclosureLabel: "Mock Data Mode · Kernel Disconnected",
+    disclosureLabel: "Presentation Data · Demo Mode",
   },
 };
 
