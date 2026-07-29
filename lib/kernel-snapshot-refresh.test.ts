@@ -156,3 +156,26 @@ test("ignores an obsolete response after stop", async () => {
   await request;
   assert.equal(controller.getState().status, "loading");
 });
+
+test("can restart immediately after an aborted obsolete request", async () => {
+  let calls = 0;
+  const controller = new KernelSnapshotRefreshController({
+    getOperationalProjection: async (signal) => {
+      calls += 1;
+      if (calls === 1) {
+        await new Promise<void>((_resolve, reject) => {
+          signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      }
+      return projection("generation.restarted");
+    },
+  });
+
+  controller.start();
+  controller.stop();
+  controller.start();
+  await controller.refresh();
+  assert.equal(calls, 2);
+  assert.equal(controller.getState().status, "connected");
+  controller.stop();
+});

@@ -111,6 +111,7 @@ export class KernelSnapshotRefreshController {
     this.requestSequence += 1;
     this.abortController?.abort();
     this.abortController = null;
+    this.activeRequest = null;
     if (this.scheduledRefresh !== null) {
       this.scheduler.cancel(this.scheduledRefresh);
       this.scheduledRefresh = null;
