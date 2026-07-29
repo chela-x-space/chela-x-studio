@@ -65,7 +65,7 @@ export function OfficeMap({
   onSelectCore: () => void;
 }) {
   const shellRef = useRef<HTMLDivElement | null>(null);
-  const roomRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const roomRefs = useRef<Record<string, HTMLElement | null>>({});
   const coreRef = useRef<HTMLDivElement | null>(null);
   const [roomMetrics, setRoomMetrics] = useState<Record<string, RectMetric>>({});
   const [coreMetric, setCoreMetric] = useState<RectMetric | null>(null);

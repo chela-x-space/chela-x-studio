@@ -1,4 +1,7 @@
 import type {
+  ActivityEvent,
+  Alert,
+  Decision,
   Department,
   DepartmentPresentation,
   DeskStatus,
@@ -1277,7 +1280,7 @@ for (const workflow of workflows) {
   }
 }
 
-const decisions = [
+const decisions: Decision[] = [
   {
     id: "dec-001",
     name: "Release premium launch sequence",
@@ -1308,9 +1311,9 @@ const decisions = [
     relatedWorkflowId: "wf-007",
     departmentId: "dep-audit",
   },
-] as const;
+];
 
-const alerts = [
+const alerts: Alert[] = [
   {
     id: "alert-001",
     title: "Audit Route Elevated",
@@ -1338,9 +1341,9 @@ const alerts = [
     sourceEntityKind: "room",
     relatedEntityIds: ["dep-ai-lab", "wf-003", "core-001"],
   },
-] as const;
+];
 
-const activities = [
+const activities: ActivityEvent[] = [
   {
     id: "evt-001",
     category: "workflow-state",
@@ -1391,7 +1394,7 @@ const activities = [
     message: "CHELA-X Core heartbeat acknowledged in mock mode",
     relatedEntityIds: ["core-001"],
   },
-] as const;
+];
 
 const enterpriseCore: EnterpriseCore = {
   id: "core-001",

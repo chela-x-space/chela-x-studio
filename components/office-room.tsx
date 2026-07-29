@@ -267,7 +267,7 @@ export const OfficeRoom = memo(function OfficeRoom({
   onSelectRoom: (roomId: string) => void;
   onSelectWorkstation: (workstationId: string) => void;
   onSelectEmployee: (employeeId: string) => void;
-  registerRef: (roomId: string, node: HTMLDivElement | null) => void;
+  registerRef: (roomId: string, node: HTMLElement | null) => void;
 }) {
   const wideRoom = room.gridArea === "audit" || room.gridArea === "revenue";
   const limit = wideRoom ? 4 : 2;

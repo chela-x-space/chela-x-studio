@@ -31,17 +31,14 @@ export function BottomOperationsPanel({
 }) {
   const fallbackEmployee = snapshot.digitalEmployees[0];
 
-  const employee =
+  const employeeId =
     selectedEntity?.kind === "digital-employee"
-      ? selectedEntityData
-      : selectedEntity?.kind === "workstation" &&
-          selectedEntityData &&
-          "assignedEmployeeId" in (selectedEntityData as Record<string, unknown>) &&
-          typeof (selectedEntityData as { assignedEmployeeId?: unknown }).assignedEmployeeId === "string"
-        ? registry.getEmployeeById((selectedEntityData as { assignedEmployeeId: string }).assignedEmployeeId)
-        : fallbackEmployee;
+      ? selectedEntity.id
+      : selectedEntity?.kind === "workstation"
+        ? registry.getWorkstationById(selectedEntity.id)?.assignedEmployeeId
+        : null;
 
-  const activeEmployee = employee ?? fallbackEmployee;
+  const activeEmployee = (employeeId ? registry.getEmployeeById(employeeId) : undefined) ?? fallbackEmployee;
   const currentTask = activeEmployee.currentTaskId
     ? registry.getTaskById(activeEmployee.currentTaskId)
     : undefined;

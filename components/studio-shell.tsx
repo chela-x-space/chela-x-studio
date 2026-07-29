@@ -182,16 +182,18 @@ export function StudioShell({
       .filter((workflowId) => !activeWorkflowIds.includes(workflowId));
   }, [activeWorkflowIds, snapshot.workflows]);
 
+  const rooms = snapshot.rooms;
+  const workstations = snapshot.workstations;
   const workstationsByRoom = useMemo(() => {
-    const map = new Map<string, typeof snapshot.workstations>();
-    snapshot.rooms.forEach((room) => {
+    const map = new Map<string, typeof workstations>();
+    rooms.forEach((room) => {
       map.set(
         room.id,
-        snapshot.workstations.filter((workstation) => workstation.roomId === room.id),
+        workstations.filter((workstation) => workstation.roomId === room.id),
       );
     });
     return map;
-  }, [snapshot.rooms, snapshot.workstations]);
+  }, [rooms, workstations]);
 
   const employeesById = registry.employeesById;
 
