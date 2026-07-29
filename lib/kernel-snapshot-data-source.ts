@@ -4,7 +4,10 @@ import {
   mapKernelOperationalProjection,
   parseKernelExternalSnapshot,
 } from "./kernel-snapshot-contract.ts";
-import type { StudioSnapshot } from "../types/studio.ts";
+import type {
+  KernelOperationalProjection,
+  StudioSnapshot,
+} from "../types/studio.ts";
 
 export interface KernelSnapshotFetch {
   (input: string, init?: RequestInit): Promise<Response>;
@@ -25,12 +28,15 @@ export class KernelSnapshotDataSource {
     this.fetchSnapshot = fetchSnapshot;
   }
 
-  async getSnapshot(): Promise<StudioSnapshot> {
+  async getOperationalProjection(
+    signal?: AbortSignal,
+  ): Promise<KernelOperationalProjection> {
     let response: Response;
     try {
       response = await this.fetchSnapshot(this.endpoint, {
         headers: { Accept: "application/json" },
         cache: "no-store",
+        signal,
       });
     } catch {
       throw new KernelSnapshotMappingError(
@@ -51,9 +57,13 @@ export class KernelSnapshotDataSource {
       );
     }
     const dto = parseKernelExternalSnapshot(await response.json());
+    return mapKernelOperationalProjection(dto);
+  }
+
+  async getSnapshot(signal?: AbortSignal): Promise<StudioSnapshot> {
     return {
       ...this.presentationSource.getSnapshot(),
-      kernelOperational: mapKernelOperationalProjection(dto),
+      kernelOperational: await this.getOperationalProjection(signal),
     };
   }
 }
