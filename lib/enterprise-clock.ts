@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { EnterpriseSpeed } from "@/types/studio";
 
-export const ENTERPRISE_SPEEDS = [1, 2, 5, 10] as const;
-
-export type EnterpriseSpeed = (typeof ENTERPRISE_SPEEDS)[number];
+export const ENTERPRISE_SPEEDS = [1, 2, 5, 10] as const satisfies readonly EnterpriseSpeed[];
 
 export interface EnterpriseClockController {
   enterpriseTimeMs: number | null;

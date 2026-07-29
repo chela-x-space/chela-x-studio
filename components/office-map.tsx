@@ -4,7 +4,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AICoreRoom } from "@/components/ai-core-room";
 import { OfficeRoom } from "@/components/office-room";
 import { WorkflowOverlay } from "@/components/workflow-overlay";
-import type { DigitalEmployee, EnterpriseCore, Room, Workflow, WorkflowRoute, Workstation } from "@/types/studio";
+import type {
+  DigitalEmployee,
+  EnterpriseCore,
+  EnterpriseSpeed,
+  EnterpriseTimelineEvent,
+  Room,
+  Workflow,
+  WorkflowRoute,
+  Workstation,
+} from "@/types/studio";
 
 interface RectMetric {
   left: number;
@@ -25,6 +34,9 @@ interface WorkflowTerminalTarget {
 
 export function OfficeMap({
   core,
+  isRuntimeRunning,
+  runtimeSpeed,
+  latestTimelineEvent,
   rooms,
   workflows,
   routes,
@@ -47,6 +59,9 @@ export function OfficeMap({
   onSelectCore,
 }: {
   core: EnterpriseCore;
+  isRuntimeRunning: boolean;
+  runtimeSpeed: EnterpriseSpeed;
+  latestTimelineEvent: EnterpriseTimelineEvent | null;
   rooms: Room[];
   workflows: Workflow[];
   routes: WorkflowRoute[];
@@ -70,7 +85,7 @@ export function OfficeMap({
 }) {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const roomRefs = useRef<Record<string, HTMLElement | null>>({});
-  const coreRef = useRef<HTMLDivElement | null>(null);
+  const coreRef = useRef<HTMLElement | null>(null);
   const [roomMetrics, setRoomMetrics] = useState<Record<string, RectMetric>>({});
   const [coreMetric, setCoreMetric] = useState<RectMetric | null>(null);
   const [surface, setSurface] = useState<SurfaceMetric>({ width: 0, height: 0 });
@@ -295,6 +310,9 @@ export function OfficeMap({
         >
           <AICoreRoom
             core={core}
+            isRuntimeRunning={isRuntimeRunning}
+            runtimeSpeed={runtimeSpeed}
+            latestEvent={latestTimelineEvent}
             selected={coreSelected}
             registerRef={(node) => {
               coreRef.current = node;

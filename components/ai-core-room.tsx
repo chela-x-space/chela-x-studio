@@ -1,8 +1,12 @@
 "use client";
 
 import { memo } from "react";
-import { motion } from "framer-motion";
-import type { EnterpriseCore } from "@/types/studio";
+import { CoreReactor } from "@/components/core-reactor";
+import type {
+  EnterpriseCore,
+  EnterpriseSpeed,
+  EnterpriseTimelineEvent,
+} from "@/types/studio";
 
 function coreGlow(core: EnterpriseCore) {
   switch (core.lifecycle) {
@@ -21,19 +25,24 @@ function coreGlow(core: EnterpriseCore) {
 
 export const AICoreRoom = memo(function AICoreRoom({
   core,
+  isRuntimeRunning,
+  runtimeSpeed,
+  latestEvent,
   selected,
   registerRef,
   onSelect,
 }: {
   core: EnterpriseCore;
+  isRuntimeRunning: boolean;
+  runtimeSpeed: EnterpriseSpeed;
+  latestEvent: EnterpriseTimelineEvent | null;
   selected: boolean;
-  registerRef: (node: HTMLDivElement | null) => void;
+  registerRef: (node: HTMLElement | null) => void;
   onSelect: () => void;
 }) {
   return (
-    <motion.section
+    <section
       ref={registerRef}
-      layout
       role="button"
       tabIndex={0}
       onClick={onSelect}
@@ -71,6 +80,14 @@ export const AICoreRoom = memo(function AICoreRoom({
             <div className="mt-1 text-[0.72rem] uppercase tracking-[0.22em] text-studio-mist/82">
               Simulated Enterprise AI Core
             </div>
+            <div
+              className={`mt-1.5 text-[0.62rem] uppercase tracking-[0.16em] ${
+                isRuntimeRunning ? "text-emerald-200/75" : "text-amber-200/75"
+              }`}
+              aria-live="polite"
+            >
+              Runtime {isRuntimeRunning ? "synchronized" : "paused"} · {runtimeSpeed}×
+            </div>
           </div>
           <div className="rounded-full border border-emerald-300/18 bg-emerald-300/10 px-3 py-1 text-[0.68rem] uppercase tracking-[0.2em] text-emerald-100">
             {core.lifecycle}
@@ -78,39 +95,25 @@ export const AICoreRoom = memo(function AICoreRoom({
         </div>
 
         <div className="flex flex-1 items-center justify-center py-2">
-          <div className="core-reactor-stage" aria-hidden="true">
-            <div className="core-reactor-ring ring-outer" />
-            <div className="core-reactor-ring ring-middle" />
-            <div className="core-reactor-ring ring-inner ring-ghost" />
-            <motion.div
-              className="core-reactor-ring ring-inner"
-              animate={{ opacity: [0.72, 1, 0.72], scale: [0.985, 1.015, 0.985] }}
-              transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="core-reactor-energy-field"
-              animate={{ opacity: [0.72, 0.96, 0.72], scale: [0.97, 1.03, 0.97] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="core-reactor-orb"
-              animate={{ scale: [1, 1.08, 1], opacity: [0.9, 1, 0.9] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </div>
+          <CoreReactor
+            isRunning={isRuntimeRunning}
+            speed={runtimeSpeed}
+            eventId={latestEvent?.id ?? null}
+            eventSeverity={latestEvent?.severity ?? null}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-[0.66rem] uppercase tracking-[0.18em] text-studio-mist/80">
-          <motion.div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2" animate={{ opacity: [0.84, 1, 0.84] }} transition={{ duration: 2.4, repeat: Infinity }}>
+          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">
             Load {core.load}
-          </motion.div>
-          <motion.div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2" animate={{ opacity: [0.84, 1, 0.84] }} transition={{ duration: 2, repeat: Infinity, delay: 0.2 }}>
+          </div>
+          <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">
             Queue {core.queueDepth}
-          </motion.div>
+          </div>
           <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">{core.eventThroughput}</div>
           <div className="rounded-2xl border border-white/8 bg-black/18 px-3 py-2">{core.decisionTraffic}</div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 });

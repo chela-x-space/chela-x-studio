@@ -36,6 +36,7 @@ export type LifecycleState = "online" | "busy" | "warning" | "degraded" | "offli
 export type AlertLevel = "advisory" | "warning" | "critical";
 export type ActivitySeverity = "info" | "success" | "warning" | "critical";
 export type EnterpriseEventCategory = "runtime" | "workflow" | "task" | "decision" | "alert";
+export type EnterpriseSpeed = 1 | 2 | 5 | 10;
 export type TaskState = "queued" | "running" | "review" | "blocked" | "complete";
 export type ViewportMode = "desktop" | "compact";
 export type ActiveRightRailTab = "flow" | "activity" | "alerts" | "decisions";

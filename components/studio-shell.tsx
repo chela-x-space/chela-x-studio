@@ -12,6 +12,7 @@ import { resolveTimelineEventReference } from "@/lib/enterprise-timeline";
 import { createStudioRegistry } from "@/lib/studio-selectors";
 import type {
   ActiveRightRailTab,
+  EnterpriseTimelineEvent,
   EntityReference,
   StudioSnapshot,
   ViewportMode,
@@ -76,6 +77,17 @@ export function StudioShell({
   const [activeRightRailTab, setActiveRightRailTab] = useState<ActiveRightRailTab>("flow");
   const [viewportMode, setViewportMode] = useState<ViewportMode>("desktop");
   const enterpriseClock = useEnterpriseClock();
+  const latestTimelineEvent = useMemo(
+    () =>
+      snapshot.timelineEvents.reduce<EnterpriseTimelineEvent | null>(
+        (latest, event) =>
+          !latest || Date.parse(event.timestamp) > Date.parse(latest.timestamp)
+            ? event
+            : latest,
+        null,
+      ),
+    [snapshot.timelineEvents],
+  );
 
   useEffect(() => {
     setSelectedEntity(validInitialSelection);
@@ -252,6 +264,9 @@ export function StudioShell({
         <div className={`min-h-0 min-w-0 ${embedded ? "col-start-1 row-start-2" : "xl:col-start-2 xl:row-start-2"}`}>
           <OfficeMap
             core={snapshot.enterpriseCore}
+            isRuntimeRunning={enterpriseClock.isRunning}
+            runtimeSpeed={enterpriseClock.speed}
+            latestTimelineEvent={latestTimelineEvent}
             rooms={snapshot.rooms}
             workflows={snapshot.workflows}
             routes={snapshot.workflowRoutes}
