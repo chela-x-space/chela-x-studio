@@ -35,6 +35,7 @@ export type WorkflowPriority = "low" | "medium" | "high" | "urgent";
 export type LifecycleState = "online" | "busy" | "warning" | "degraded" | "offline";
 export type AlertLevel = "advisory" | "warning" | "critical";
 export type ActivitySeverity = "info" | "success" | "warning" | "critical";
+export type EnterpriseEventCategory = "runtime" | "workflow" | "task" | "decision" | "alert";
 export type TaskState = "queued" | "running" | "review" | "blocked" | "complete";
 export type ViewportMode = "desktop" | "compact";
 export type ActiveRightRailTab = "flow" | "activity" | "alerts" | "decisions";
@@ -244,6 +245,19 @@ export interface ActivityEvent {
   relatedEntityIds: string[];
 }
 
+export interface EnterpriseTimelineEvent {
+  id: string;
+  category: EnterpriseEventCategory;
+  severity: ActivitySeverity;
+  title: string;
+  description: string;
+  timestamp: string;
+  relatedRoomId?: string;
+  relatedEmployeeId?: string;
+  relatedWorkflowId?: string;
+  relatedTaskId?: string;
+}
+
 export interface EnterpriseCore {
   id: string;
   name: string;
@@ -272,4 +286,5 @@ export interface StudioSnapshot {
   decisions: Decision[];
   alerts: Alert[];
   activities: ActivityEvent[];
+  timelineEvents: EnterpriseTimelineEvent[];
 }

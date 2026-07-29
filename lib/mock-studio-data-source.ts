@@ -50,6 +50,10 @@ export class MockStudioDataSource implements StudioDataSource {
     return studioSnapshot.activities;
   }
 
+  getTimelineEvents() {
+    return studioSnapshot.timelineEvents;
+  }
+
   getEnterpriseCore() {
     return studioSnapshot.enterpriseCore;
   }

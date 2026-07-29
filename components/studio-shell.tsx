@@ -8,6 +8,7 @@ import { Sidebar } from "@/components/sidebar";
 import { TopStatusBar } from "@/components/top-status-bar";
 import { mockStudioDataSource } from "@/lib/mock-studio-data-source";
 import { useEnterpriseClock } from "@/lib/enterprise-clock";
+import { resolveTimelineEventReference } from "@/lib/enterprise-timeline";
 import { createStudioRegistry } from "@/lib/studio-selectors";
 import type { ActiveRightRailTab, EntityReference, ViewportMode } from "@/types/studio";
 
@@ -280,6 +281,18 @@ export function StudioShell({
             registry={registry}
             selectedEntity={resolvedSelection}
             selectedEntityData={resolvedSelectedEntityData}
+            resolveTimelineReference={(event) =>
+              resolveTimelineEventReference(event, snapshot)
+            }
+            onSelectEntity={(reference) => {
+              startTransition(() => {
+                setSelectedEntity(reference);
+                setHighlightedWorkflowId(reference.kind === "workflow" ? reference.id : null);
+                if (reference.kind === "workflow") {
+                  setActiveRightRailTab("flow");
+                }
+              });
+            }}
           />
         </div>
       </div>

@@ -3,6 +3,7 @@ import type {
   Alert,
   Department,
   EnterpriseCore,
+  EnterpriseTimelineEvent,
   EnterpriseOverview,
   Room,
   StudioSnapshot,
@@ -27,5 +28,6 @@ export interface StudioDataSource {
   getDecisions(): readonly Decision[];
   getAlerts(): readonly Alert[];
   getActivities(): readonly ActivityEvent[];
+  getTimelineEvents(): readonly EnterpriseTimelineEvent[];
   getEnterpriseCore(): EnterpriseCore;
 }
