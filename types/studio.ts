@@ -288,4 +288,36 @@ export interface StudioSnapshot {
   alerts: Alert[];
   activities: ActivityEvent[];
   timelineEvents: EnterpriseTimelineEvent[];
+  kernelOperational?: KernelOperationalProjection;
+}
+
+export type KernelSectionAvailability = "AVAILABLE" | "PARTIAL" | "UNAVAILABLE";
+
+export interface KernelOperationalProjection {
+  mode: "live";
+  connection: "connected";
+  contractVersion: string;
+  generationReference: string;
+  authoritativeReferenceTime: string | null;
+  runtime: {
+    availability: KernelSectionAvailability;
+    id: string | null;
+    agentId: string | null;
+    presence: string | null;
+    readiness: string | null;
+  };
+  workflows: {
+    availability: KernelSectionAvailability;
+    ids: string[];
+  };
+  tasks: {
+    availability: KernelSectionAvailability;
+    ids: string[];
+  };
+  agents: {
+    availability: KernelSectionAvailability;
+    ids: string[];
+  };
+  decisions: KernelSectionAvailability;
+  alerts: KernelSectionAvailability;
 }
