@@ -40,8 +40,38 @@ test("maps authoritative values without fabricating unavailable families or time
   assert.equal(projection.generationReference, "snapshot.generation.local-0001");
   assert.equal(projection.runtime.id, "CX-RUN-000001");
   assert.equal(projection.authoritativeReferenceTime, null);
+  assert.deepEqual(projection.workflows.items, [{
+    id: "CX-WF-000001",
+    status: "Running",
+    taskIds: ["CX-TASK-000001"],
+  }]);
+  assert.deepEqual(projection.tasks.items, [{
+    id: "CX-TASK-000001",
+    workflowId: "CX-WF-000001",
+    status: "authoritative.workflow-reference",
+  }]);
+  assert.deepEqual(projection.agents.items, [{
+    id: "CX-AGT-000001",
+    runtimeId: "CX-RUN-000001",
+    status: "Registered",
+  }]);
   assert.equal(projection.decisions, "UNAVAILABLE");
   assert.equal(projection.alerts, "UNAVAILABLE");
+});
+
+test("rejects malformed operational items instead of fabricating values", () => {
+  assert.throws(
+    () => parseKernelExternalSnapshot({
+      ...fixture,
+      tasks: {
+        availability: "PARTIAL",
+        items: [{ task_id: "CX-TASK-000001" }],
+      },
+    }),
+    (error) =>
+      error instanceof KernelSnapshotMappingError &&
+      error.code === "INVALID_RESPONSE",
+  );
 });
 
 test("rejects an incompatible snapshot without downgrade", () => {

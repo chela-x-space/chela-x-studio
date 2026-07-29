@@ -308,15 +308,27 @@ export interface KernelOperationalProjection {
   };
   workflows: {
     availability: KernelSectionAvailability;
-    ids: string[];
+    items: Array<{
+      id: string;
+      status: string;
+      taskIds: string[];
+    }>;
   };
   tasks: {
     availability: KernelSectionAvailability;
-    ids: string[];
+    items: Array<{
+      id: string;
+      workflowId: string | null;
+      status: string;
+    }>;
   };
   agents: {
     availability: KernelSectionAvailability;
-    ids: string[];
+    items: Array<{
+      id: string;
+      runtimeId: string | null;
+      status: string;
+    }>;
   };
   decisions: KernelSectionAvailability;
   alerts: KernelSectionAvailability;
