@@ -1,22 +1,22 @@
-import type { StudioDataSource } from "./studio-data-source";
+import type { StudioDataSource } from "./studio-data-source.ts";
 import {
   KernelSnapshotMappingError,
   mapKernelOperationalProjection,
   parseKernelExternalSnapshot,
-} from "./kernel-snapshot-contract";
-import type { StudioSnapshot } from "../types/studio";
+} from "./kernel-snapshot-contract.ts";
+import type { StudioSnapshot } from "../types/studio.ts";
 
 export interface KernelSnapshotFetch {
   (input: string, init?: RequestInit): Promise<Response>;
 }
 
 export class KernelSnapshotDataSource {
-  private readonly presentationSource: StudioDataSource;
+  private readonly presentationSource: Pick<StudioDataSource, "getSnapshot">;
   private readonly endpoint: string;
   private readonly fetchSnapshot: KernelSnapshotFetch;
 
   constructor(
-    presentationSource: StudioDataSource,
+    presentationSource: Pick<StudioDataSource, "getSnapshot">,
     endpoint: string,
     fetchSnapshot: KernelSnapshotFetch = fetch,
   ) {
