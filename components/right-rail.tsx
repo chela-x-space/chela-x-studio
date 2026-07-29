@@ -1,7 +1,8 @@
 "use client";
 
-import { EntityInspector } from "@/components/agent-inspector";
+import { MissionInspector } from "@/components/mission-inspector";
 import { routeColor } from "@/components/studio-icon";
+import type { EnterpriseClockController } from "@/lib/enterprise-clock";
 import { createStudioRegistry } from "@/lib/studio-selectors";
 import type { ActiveRightRailTab, EntityReference, StudioSnapshot } from "@/types/studio";
 
@@ -15,7 +16,7 @@ export function RightRail({
   snapshot,
   registry,
   selectedEntity,
-  selectedEntityData,
+  clock,
   activeTab,
   activeWorkflowIds,
   onChangeTab,
@@ -24,7 +25,7 @@ export function RightRail({
   snapshot: StudioSnapshot;
   registry: ReturnType<typeof createStudioRegistry>;
   selectedEntity: EntityReference | null;
-  selectedEntityData: unknown | null;
+  clock: EnterpriseClockController;
   activeTab: ActiveRightRailTab;
   activeWorkflowIds: string[];
   onChangeTab: (tab: ActiveRightRailTab) => void;
@@ -43,10 +44,11 @@ export function RightRail({
 
   return (
     <aside className="flex h-full min-h-0 min-w-0 flex-col gap-3">
-      <EntityInspector
+      <MissionInspector
         selectedEntity={selectedEntity}
-        selectedEntityData={selectedEntityData}
+        snapshot={snapshot}
         registry={registry}
+        clock={clock}
         onSelectEntity={onSelectEntity}
       />
 

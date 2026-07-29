@@ -306,7 +306,7 @@ export function StudioShell({
             snapshot={snapshot}
             registry={registry}
             selectedEntity={resolvedSelection}
-            selectedEntityData={resolvedSelectedEntityData}
+            clock={enterpriseClock}
             activeTab={activeRightRailTab}
             activeWorkflowIds={activeWorkflowIds}
             onChangeTab={setActiveRightRailTab}
