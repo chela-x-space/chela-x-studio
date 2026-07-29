@@ -64,7 +64,7 @@ export function BottomOperationsPanel({
       initial={{ opacity: 0.72, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: "easeOut" }}
-      className="grid h-full min-w-0 grid-cols-1 gap-3 xl:grid-cols-[1.1fr_1.25fr_1fr_0.95fr_2fr]"
+      className="grid h-full min-w-0 grid-cols-1 gap-3 lg:grid-cols-[1.1fr_1.25fr_1fr_0.95fr_2fr]"
     >
       <div className="studio-panel min-w-0 rounded-[var(--panel-radius)] p-4">
         <div className="text-[10px] uppercase tracking-[0.3em] text-studio-mist/60">Selected Employee</div>

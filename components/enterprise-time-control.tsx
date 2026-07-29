@@ -29,7 +29,7 @@ function ClockValue({
   dateTime?: string;
 }) {
   return (
-    <div className="min-w-[5.4rem]">
+    <div className="min-w-[4.8rem] 2xl:min-w-[5.4rem]">
       <div className="text-[0.58rem] uppercase tracking-[0.2em] text-studio-mist/60">
         {label}
       </div>
@@ -60,10 +60,10 @@ export function EnterpriseTimeControl({
 
   return (
     <section
-      className="flex shrink-0 items-center gap-3 rounded-2xl border border-cyan-300/12 bg-cyan-300/[0.045] px-3 py-2"
+      className="flex shrink-0 items-center gap-2 rounded-2xl border border-cyan-300/12 bg-cyan-300/[0.045] px-2.5 py-2 2xl:gap-3 2xl:px-3"
       aria-label="Enterprise time controls"
     >
-      <div className="flex items-center gap-2 border-r border-white/8 pr-3">
+      <div className="flex items-center gap-2 border-r border-white/8 pr-2 2xl:pr-3">
         <StudioIcon name="clock" className="h-4 w-4 shrink-0 text-cyan-200" />
         <div>
           <div className="text-[0.58rem] uppercase tracking-[0.22em] text-cyan-100/65">
@@ -87,7 +87,7 @@ export function EnterpriseTimeControl({
         </div>
       </div>
 
-      <div className="flex gap-3 border-r border-white/8 pr-3">
+      <div className="flex gap-2 border-r border-white/8 pr-2 2xl:gap-3 2xl:pr-3">
         <ClockValue label="Local" value={localTime} dateTime={machineTime} />
         <ClockValue label="UTC" value={utcTime} dateTime={machineTime} />
       </div>

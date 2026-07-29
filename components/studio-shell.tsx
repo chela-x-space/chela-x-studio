@@ -243,7 +243,7 @@ export function StudioShell({
       <div
         className={`mx-auto grid h-full gap-[var(--shell-gap)] ${
           embedded
-            ? "min-w-[1180px] grid-cols-[minmax(0,1fr)_var(--rail-width)] grid-rows-[var(--topbar-height)_minmax(0,1fr)_var(--bottom-height)]"
+            ? "min-w-0 grid-cols-[minmax(0,1fr)_minmax(17rem,19rem)] grid-rows-[auto_minmax(0,1fr)_var(--bottom-height)]"
             : "studio-app-grid max-w-[1880px]"
         }`}
       >

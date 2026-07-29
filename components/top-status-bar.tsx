@@ -34,8 +34,8 @@ export function TopStatusBar({
   core: EnterpriseCore;
 }) {
   return (
-    <header className="studio-panel flex h-full min-w-0 items-center gap-4 rounded-[var(--panel-radius)] px-4 py-3 xl:px-5">
-      <div className="grid min-w-0 flex-1 grid-cols-3 gap-2 lg:grid-cols-6">
+    <header className="studio-panel flex h-full min-w-0 flex-wrap items-center gap-3 rounded-[var(--panel-radius)] px-4 py-3 2xl:flex-nowrap 2xl:gap-4 2xl:px-5">
+      <div className="grid min-w-0 basis-full grid-cols-3 gap-2 lg:grid-cols-6 2xl:flex-1 2xl:basis-auto">
         <Kpi label="Enterprise Health" value={overview.enterpriseHealth} tone="text-emerald-300" />
         <Kpi label="System Load" value={overview.systemLoad} tone="text-cyan-100" />
         <Kpi label="Active Employees" value={String(overview.activeEmployees)} tone="text-white" />
@@ -48,15 +48,15 @@ export function TopStatusBar({
         {overview.disclosureLabel}
       </div>
 
-      <div className="hidden shrink-0 xl:block">
+      <div className="min-w-0 shrink-0">
         <EnterpriseTimeControl clock={enterpriseClock} />
       </div>
 
       <div className="hidden shrink-0 items-center gap-3 2xl:flex">
-        <button type="button" className="studio-control">
+        <button type="button" className="studio-control" aria-label="View notifications">
           <StudioIcon name="bell" className="h-5 w-5" />
         </button>
-        <button type="button" className="studio-control">
+        <button type="button" className="studio-control" aria-label="Open Studio controls">
           <StudioIcon name="sliders" className="h-5 w-5" />
         </button>
         <button
