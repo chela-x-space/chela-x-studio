@@ -301,10 +301,12 @@ export interface KernelOperationalProjection {
   authoritativeReferenceTime: string | null;
   runtime: {
     availability: KernelSectionAvailability;
-    id: string | null;
-    agentId: string | null;
-    presence: string | null;
-    readiness: string | null;
+    items: Array<{
+      id: string;
+      agentId: string | null;
+      presence: string;
+      readiness: string;
+    }>;
   };
   workflows: {
     availability: KernelSectionAvailability;

@@ -38,7 +38,7 @@ const fixture = {
 test("maps authoritative values without fabricating unavailable families or time", () => {
   const projection = mapKernelOperationalProjection(parseKernelExternalSnapshot(fixture));
   assert.equal(projection.generationReference, "snapshot.generation.local-0001");
-  assert.equal(projection.runtime.id, "CX-RUN-000001");
+  assert.equal(projection.runtime.items[0]?.id, "CX-RUN-000001");
   assert.equal(projection.authoritativeReferenceTime, null);
   assert.deepEqual(projection.workflows.items, [{
     id: "CX-WF-000001",
@@ -89,5 +89,5 @@ test("preserves explicit partial and missing sections", () => {
     runtimes: { availability: "UNAVAILABLE", items: [] },
   }));
   assert.equal(projection.runtime.availability, "UNAVAILABLE");
-  assert.equal(projection.runtime.id, null);
+  assert.deepEqual(projection.runtime.items, []);
 });

@@ -16,10 +16,12 @@ function projection(generationReference: string): KernelOperationalProjection {
     authoritativeReferenceTime: null,
     runtime: {
       availability: "PARTIAL",
-      id: "CX-RUN-000001",
-      agentId: "CX-AGT-000001",
-      presence: "Registered",
-      readiness: "Critical",
+      items: [{
+        id: "CX-RUN-000001",
+        agentId: "CX-AGT-000001",
+        presence: "Registered",
+        readiness: "Critical",
+      }],
     },
     workflows: {
       availability: "PARTIAL",

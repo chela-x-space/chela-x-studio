@@ -190,7 +190,6 @@ export function parseKernelExternalSnapshot(value: unknown): KernelExternalSnaps
 export function mapKernelOperationalProjection(
   snapshot: KernelExternalSnapshotDto,
 ): KernelOperationalProjection {
-  const runtime = snapshot.runtimes.items[0] ?? null;
   return {
     mode: "live",
     connection: "connected",
@@ -199,10 +198,12 @@ export function mapKernelOperationalProjection(
     authoritativeReferenceTime: snapshot.authoritative_reference_time,
     runtime: {
       availability: snapshot.runtimes.availability,
-      id: runtime?.runtime_id ?? null,
-      agentId: runtime?.agent_id ?? null,
-      presence: runtime?.availability ?? null,
-      readiness: runtime?.readiness ?? null,
+      items: snapshot.runtimes.items.map((runtime) => ({
+        id: runtime.runtime_id,
+        agentId: runtime.agent_id,
+        presence: runtime.availability,
+        readiness: runtime.readiness,
+      })),
     },
     workflows: {
       availability: snapshot.workflows.availability,
