@@ -86,13 +86,13 @@ export function KernelOperationalStatus({
         <div>
           <dt className="text-studio-mist/50">Runtime</dt>
           <dd className="truncate text-white">
-            {projection.runtime.id ?? projection.runtime.availability}
+            {projection.runtime.items[0]?.id ?? projection.runtime.availability}
           </dd>
         </div>
         <div>
           <dt className="text-studio-mist/50">Readiness</dt>
           <dd className="truncate text-white">
-            {projection.runtime.readiness ?? projection.runtime.availability}
+            {projection.runtime.items[0]?.readiness ?? projection.runtime.availability}
           </dd>
         </div>
         <div>

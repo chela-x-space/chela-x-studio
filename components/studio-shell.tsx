@@ -55,9 +55,11 @@ function focusRoomForReference(
 export function StudioShell({
   embedded = false,
   initialSelection = null,
+  presentationOnly = false,
 }: {
   embedded?: boolean;
   initialSelection?: EntityReference | null;
+  presentationOnly?: boolean;
 }) {
   const snapshot = useMemo(() => mockStudioDataSource.getSnapshot(), []);
   const registry = useMemo(() => createStudioRegistry(snapshot), [snapshot]);
@@ -111,6 +113,7 @@ export function StudioShell({
   }, [validInitialSelection]);
 
   useEffect(() => {
+    if (presentationOnly) return;
     const unsubscribe = kernelRefreshController.subscribe(setKernelState);
     kernelRefreshController.start();
 
@@ -118,7 +121,7 @@ export function StudioShell({
       unsubscribe();
       kernelRefreshController.stop();
     };
-  }, [kernelRefreshController]);
+  }, [kernelRefreshController, presentationOnly]);
 
   useEffect(() => {
     const syncViewport = () => {
@@ -286,6 +289,7 @@ export function StudioShell({
             overview={snapshot.enterprise.overview}
             core={snapshot.enterpriseCore}
             kernelState={kernelState}
+            showKernelStatus={!presentationOnly}
           />
         </div>
 

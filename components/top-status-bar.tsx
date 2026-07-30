@@ -33,11 +33,13 @@ export function TopStatusBar({
   overview,
   core,
   kernelState,
+  showKernelStatus = true,
 }: {
   enterpriseClock: EnterpriseClockController;
   overview: EnterpriseOverview;
   core: EnterpriseCore;
   kernelState: KernelSnapshotRefreshState;
+  showKernelStatus?: boolean;
 }) {
   return (
     <header className="studio-panel flex h-full min-w-0 flex-wrap items-center gap-3 rounded-[var(--panel-radius)] px-4 py-3 2xl:flex-nowrap 2xl:gap-4 2xl:px-5">
@@ -54,7 +56,7 @@ export function TopStatusBar({
         {overview.disclosureLabel}
       </div>
 
-      <KernelOperationalStatus state={kernelState} />
+      {showKernelStatus ? <KernelOperationalStatus state={kernelState} /> : null}
 
       <div className="min-w-0 shrink-0">
         <EnterpriseTimeControl clock={enterpriseClock} />
