@@ -2,17 +2,55 @@
 
 ## Planning Status
 
-Status: READ-ONLY BOOTSTRAP REFRESH IMPLEMENTED
+Status: S4 READ-ONLY INTEGRATION COMPLETE
 
-Implementation authorization: BOUNDED READ-ONLY PHASE COMPLETED
+Implementation authorization: AUTHORIZED READ-ONLY PHASE COMPLETED
 
 Architecture Freeze: ACTIVE
 
 The Human Authority authorized the first read-only S4 vertical slice after
 ADR-0006 was amended. That slice is implemented through the accepted
 K15-to-K14 boundary and exposes a coherent, versioned external snapshot.
-This status does not authorize later S4 phases, commands, mutations, or
-production deployment.
+This status does not authorize commands, mutations, or production deployment.
+
+## Read-Only Mission Control Closure Record
+
+The authorized S4 read-only integration is complete:
+
+- `/top-view` is the live Mission Control route and displays runtime,
+  workflow, task, and agent entities from one accepted coherent Kernel
+  snapshot generation
+- deterministic Kernel-ID ordering and supplied-only relationships are
+  derived in a read-only operational view model after DTO validation and
+  Studio projection mapping
+- runtime, workflow, task, and agent sections are `PARTIAL` for the current
+  external contract; decisions and alerts are `UNAVAILABLE`
+- Enterprise Time is `UNAVAILABLE` because the current snapshot supplies no
+  authoritative reference time
+- selection is keyboard-safe, route-addressable, preserved while the entity
+  remains present, and cleared with an explicit latest-snapshot explanation
+  when the entity disappears
+- loading, refreshing, connected, connected-partial, degraded-stale,
+  recovered, incompatible, rejected, and disconnected semantics remain
+  controlled by the serialized 15-second refresh lifecycle
+- the retained stale generation remains visible during failure and recovery
+  atomically publishes the next validated snapshot
+- S3 rooms, workstations, employee names, visual identities, geometry,
+  Enterprise Time controls, and presentation workflows remain in a visibly
+  labeled non-authoritative demo area with no Kernel identity mapping
+- no live failure falls back to mock operational success
+
+Production build, lint, strict type checking, unit/integration tests, and a
+headless browser Kernel stop/restart exercise pass. The browser exercise
+confirmed live entities, workflow selection, the supplied workflow-task
+relationship, stale generation retention, recovered state, selection
+preservation, and live/demo separation without browser console errors.
+
+Remaining capabilities are explicitly blocked outside this read-only phase:
+commands and mutations, production authentication and authorization, event
+streaming and snapshot history, authoritative rooms/workstations/employee
+presentation identity, Enterprise Time controls, decisions, alerts, and
+deployment. Command/write integration is not complete and was not started.
 
 ## Read-Only Bootstrap Refresh Record
 
